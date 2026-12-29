@@ -1,0 +1,3546 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Painel Sobreaviso – MCLL Telecom | Alloha Fibra</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+  :root{
+    --navy:#1E2761; --navy-2:#2A3578; --green:#39B54A; --green-d:#2C9A3B;
+    --blue-l:#CADCFC; --bg:#F2F5FB; --card:#FFFFFF; --ink:#1B2340;
+    --muted:#6B7490; --red:#D8443C; --red-bg:#FDECEB; --amber:#E8A020; --amber-bg:#FCF3E0;
+    --yellow:#F5C518; --orange:#F97316; --orange-bg:rgba(249,115,22,.10);
+    --purple:#5B21B6; --purple-bg:#DDD6FE;
+    --line:#E1E7F2;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--ink); font-size:14px;}
+
+  .sticky-top-zone{position:sticky; top:0; z-index:20; background:var(--bg); box-shadow:0 4px 12px rgba(30,39,97,.10);}
+
+  header{background:linear-gradient(120deg,var(--navy) 0%, var(--navy-2) 70%); color:#fff; padding:18px 26px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;}
+  header .brand{display:flex; align-items:center; gap:14px;}
+  header .logo{width:42px; height:42px; border-radius:10px; background:var(--purple); display:flex; align-items:center; justify-content:center; font-weight:800; font-size:18px; color:#fff;}
+  header .back-link{color:var(--blue-l); font-size:11px; text-decoration:none; opacity:.85; display:inline-block; margin-bottom:3px; margin-right:10px;}
+  header .back-link:hover{opacity:1; text-decoration:underline;}
+  header h1{font-size:19px; font-weight:700; letter-spacing:.3px;}
+  header .sub{font-size:12px; color:var(--blue-l); margin-top:2px;}
+  header .period{background:rgba(255,255,255,.12); border:1px solid rgba(202,220,252,.35); padding:8px 14px; border-radius:8px; font-size:12.5px; color:var(--blue-l);}
+  header .period b{color:#fff;}
+
+  .kpis{display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:12px; padding:16px 26px 0;}
+  .kpi{background:var(--card); border:1px solid var(--line); border-left:4px solid var(--navy); border-radius:10px; padding:12px 14px;}
+  .kpi .v{font-size:24px; font-weight:800; color:var(--navy);}
+  .kpi .l{font-size:11.5px; color:var(--muted); text-transform:uppercase; letter-spacing:.4px; margin-top:2px;}
+  .kpi.ok{border-left-color:var(--green);} .kpi.ok .v{color:var(--green-d);}
+  .kpi.bad{border-left-color:var(--red);} .kpi.bad .v{color:var(--red);}
+  .kpi.warn{border-left-color:var(--amber);} .kpi.warn .v{color:var(--amber);}
+  .kpi.purple{border-left-color:var(--purple);} .kpi.purple .v{color:var(--purple);}
+
+  .toolbar{display:flex; flex-wrap:wrap; gap:10px; align-items:center; padding:14px 26px;}
+  .toolbar .grp{display:flex; align-items:center; gap:6px; background:var(--card); border:1px solid var(--line); border-radius:8px; padding:6px 10px;}
+  .toolbar label{font-size:12px; color:var(--muted); font-weight:600;}
+  .toolbar select,.toolbar input[type=number]{border:1px solid var(--line); border-radius:6px; padding:5px 7px; font-size:13px; color:var(--ink); background:#fff;}
+  .toolbar input[type=number]{width:58px;}
+  #cfgPeriodo{min-width:230px;}
+  button{border:none; border-radius:8px; padding:9px 16px; font-size:13px; font-weight:700; cursor:pointer; transition:filter .15s;}
+  button:hover{filter:brightness(1.08);}
+  .btn-primary{background:var(--purple); color:#fff;}
+  .btn-navy{background:var(--navy); color:#fff;}
+  .btn-ghost{background:#fff; color:var(--navy); border:1px solid var(--line);}
+  .btn-danger{background:#fff; color:var(--red); border:1px solid #F2C7C4;}
+
+  .wrap{padding:0 26px 30px;}
+  .panel{background:var(--card); border:1px solid var(--line); border-radius:12px; overflow:hidden; margin-bottom:16px;}
+  .panel h2{font-size:13px; text-transform:uppercase; letter-spacing:.5px; color:var(--navy); padding:12px 16px; border-bottom:1px solid var(--line); background:#F8FAFE;}
+
+  .grid-scroll{overflow:auto; max-height:calc(100vh - 320px); min-height:220px; overscroll-behavior:contain; scroll-behavior:smooth;
+    scrollbar-width:thin; scrollbar-color:#B9C4E0 #F2F5FB;}
+  .grid-scroll::-webkit-scrollbar{height:12px; width:12px;}
+  .grid-scroll::-webkit-scrollbar-track{background:#F2F5FB;}
+  .grid-scroll::-webkit-scrollbar-thumb{background:#B9C4E0; border-radius:7px; border:2px solid #F2F5FB;}
+  .grid-scroll::-webkit-scrollbar-thumb:hover{background:var(--navy-2);}
+  .grid-scroll::-webkit-scrollbar-corner{background:#F2F5FB;}
+  table{border-collapse:separate; border-spacing:0; width:max-content; min-width:100%;}
+  th,td{border-bottom:1px solid var(--line); border-right:1px solid var(--line); text-align:center; font-size:11.5px; white-space:nowrap;}
+  thead th{background:var(--navy); color:#fff; padding:6px 4px; position:sticky; top:0; z-index:3; font-weight:600;}
+  thead tr.dow th{top:38px; background:var(--navy-2); color:var(--blue-l); font-size:10px; z-index:3;}
+  thead th.namecol, tbody td.namecol{position:sticky; left:0; z-index:4; background:#F8FAFE; text-align:left; padding:6px 12px; min-width:235px; font-weight:700; color:var(--navy); font-size:12.5px; border-right:2px solid var(--navy); white-space:normal; box-shadow:3px 0 6px -2px rgba(30,39,97,.15);}
+  thead th.namecol{background:var(--navy); color:#fff; z-index:5;}
+  thead tr.dow th.namecol{z-index:6;}
+  .nc-top{display:flex; align-items:center; gap:6px; flex-wrap:wrap;}
+  .nc-check{cursor:pointer; flex-shrink:0;}
+  .nc-check-all{display:flex; align-items:center; gap:6px; cursor:pointer; color:inherit;}
+  .nc-name{font-weight:700;}
+  .nc-tipo{font-size:9px; font-weight:700; text-transform:uppercase; letter-spacing:.03em; padding:1px 6px; border-radius:4px; color:#fff;}
+  .nc-tipo-te{background:var(--navy-2);}
+  .nc-tipo-of{background:var(--purple);}
+  .nc-sub{display:block; font-weight:400; font-size:10.5px; color:var(--muted); margin-top:1px;}
+  .nc-horas{font-size:10.5px; font-weight:700; margin-top:3px; color:var(--purple);}
+  td.cell{min-width:46px; height:40px; cursor:pointer; position:relative; background:#fff; padding:2px;}
+  td.cell:hover{outline:2px solid var(--navy); outline-offset:-2px;}
+  td.cell .tag{display:block; font-size:9.5px; font-weight:700; border-radius:5px; padding:5px 2px; line-height:1.1;}
+  .st-LIVRE .tag{background:#EEF3FC; color:#5A6690;}
+  .st-SOBREAVISO .tag{background:var(--purple-bg); color:var(--purple);}
+  .st-DSR .tag{background:var(--red); color:#fff;}
+  .st-FOLGA_BH .tag{background:var(--green); color:#fff;}
+  .st-FERIADO .tag{background:var(--yellow); color:#4A3A00;}
+  .st-FERIAS .tag{background:#8FB3F5; color:#fff;}
+  .st-AUSENCIA .tag{background:#D9DEEA; color:#555F7E;}
+  td.cell.dom{background:#FBF9EF;}
+  td.cell.viol{box-shadow:inset 0 0 0 2px var(--orange); background:var(--orange-bg);}
+  td.cell.warnv{box-shadow:inset 0 0 0 2px var(--orange); background:var(--orange-bg);}
+  td.cell .lock{position:absolute; top:1px; right:2px; font-size:8px;}
+  td.cell .fer-badge{position:absolute; top:1px; left:2px; font-size:8px;}
+  td.cell .reserva-badge{position:absolute; bottom:1px; left:2px; font-size:8px;}
+  td.cell .horas-badge{position:absolute; bottom:1px; right:2px; font-size:8.5px; font-weight:800; color:var(--purple); background:#fff; border-radius:4px; padding:0 2px; border:1px solid var(--purple-bg);}
+
+  .legend{display:flex; flex-wrap:wrap; gap:14px; padding:10px 16px; font-size:11.5px; color:var(--muted); border-top:1px solid var(--line);}
+  .legend span{display:inline-flex; align-items:center; gap:5px;}
+  .sw{width:14px; height:14px; border-radius:4px; display:inline-block;}
+
+  #violPanel .body{padding:12px 16px; max-height:240px; overflow:auto;}
+  .vitem{padding:7px 10px; border-radius:8px; margin-bottom:6px; font-size:12.5px;}
+  .vitem-row{display:flex; gap:8px; align-items:flex-start;}
+  .vfix-row{display:flex; flex-wrap:wrap; gap:6px; margin:6px 0 2px 22px;}
+  .vfix-btn{font-size:10.5px; font-weight:700; padding:4px 9px; border-radius:6px; border:1px solid currentColor; background:rgba(255,255,255,.55); color:inherit; cursor:pointer; font-family:inherit;}
+  .vfix-btn:hover{background:#fff;}
+  .vitem.err{background:var(--red-bg); color:#8C2B26; border:1px solid #F2C7C4;}
+  .vitem.warn{background:var(--amber-bg); color:#8A5D0B; border:1px solid #F0DCAE;}
+  .vempty{color:var(--green-d); font-weight:700; padding:8px 4px;}
+
+  #pop{position:absolute; z-index:50; background:#fff; border:1px solid var(--line); border-radius:12px; box-shadow:0 12px 30px rgba(30,39,97,.25); width:250px; display:none;}
+  #pop .ph{background:var(--navy); color:#fff; padding:9px 12px; border-radius:12px 12px 0 0; font-size:12px; font-weight:700;}
+  #pop .pb{padding:10px 12px;}
+  #pop .opts{display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:10px;}
+  #pop .opts button{padding:7px 4px; font-size:10.5px; border-radius:7px;}
+  #pop .horas-info{font-size:11px; color:var(--purple); background:var(--purple-bg); border-radius:6px; padding:6px 8px; margin-bottom:10px;}
+  #pop .pfoot{display:flex; gap:6px; justify-content:space-between;}
+  #pop .pfoot button{font-size:11.5px; padding:7px 10px;}
+
+  .modal-ov{position:fixed; inset:0; background:rgba(20,25,50,.45); z-index:80; display:none; align-items:center; justify-content:center; padding:20px;}
+  .modal-ov.show{display:flex;}
+  .modal-box{background:#fff; border-radius:14px; max-width:720px; width:100%; max-height:85vh; overflow:auto; box-shadow:0 20px 60px rgba(20,25,50,.35);}
+  .modal-box .mh{background:var(--navy); color:#fff; padding:14px 18px; border-radius:14px 14px 0 0; display:flex; align-items:center; justify-content:space-between; font-weight:700; font-size:14px;}
+  .modal-box .mh button{background:none; border:none; color:#fff; font-size:18px; cursor:pointer; padding:2px 8px;}
+  .modal-box .mb{padding:16px 18px;}
+  .colab-add{display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:8px; align-items:end; margin-bottom:16px; padding-bottom:16px; border-bottom:1px solid var(--line);}
+  .colab-add button{white-space:nowrap;}
+  .colab-add label{font-size:10px; color:var(--muted); display:block; margin-bottom:3px;}
+  .colab-add input,.colab-add select{border:1px solid var(--line); border-radius:6px; padding:7px 8px; font-size:12.5px; width:100%;}
+  .colab-list-filter{display:flex; align-items:center; justify-content:space-between; gap:10px; background:#F8FAFE; border:1px solid var(--line); border-radius:8px; padding:8px 10px; margin-bottom:8px; flex-wrap:wrap;}
+  .colab-list-filter label{font-size:11px; color:var(--muted); font-weight:700; display:flex; align-items:center; gap:7px;}
+  .colab-list-filter select{border:1px solid var(--line); border-radius:6px; padding:6px 8px; font-size:12.5px; color:var(--ink); background:#fff;}
+  .colab-list-filter span{font-size:11px; color:var(--muted); font-weight:600;}
+  .colab-row{display:flex; align-items:center; gap:14px; padding:10px 0; border-bottom:1px solid var(--line); flex-wrap:wrap;}
+  .cr-name{min-width:190px;}
+  .cr-name span{display:block; font-size:11px; color:var(--muted); font-weight:400;}
+  .cr-bh{display:flex; align-items:center; gap:6px; font-size:11.5px;}
+  .cr-bh-total{font-weight:700; white-space:nowrap; color:var(--purple);}
+  .cr-actions{display:flex; gap:6px;}
+  .ferias-painel{background:#F8FAFE; border:1px solid var(--line); border-radius:8px; padding:10px 12px; margin:-4px 0 10px; font-size:11.5px;}
+  .ferias-item{display:flex; justify-content:space-between; align-items:center; padding:4px 0; border-bottom:1px solid var(--line);}
+  .ferias-item:last-of-type{border-bottom:none;}
+  .ferias-add-row{display:flex; align-items:center; gap:8px; margin-top:8px; flex-wrap:wrap;}
+  .ferias-add-row input{border:1px solid var(--line); border-radius:6px; padding:5px 6px; font-size:12px;}
+  .ferias-add-row span{color:var(--muted); font-size:11px;}
+  .nc-toggle{display:flex; align-items:center; gap:5px; font-size:11.5px; cursor:pointer; user-select:none; white-space:nowrap;}
+  .farol-vermelho{font-size:10px; margin-left:4px; cursor:help;}
+  .janela-grid{display:grid; grid-template-columns:1fr 100px 100px; gap:10px; align-items:center; margin-bottom:12px;}
+  .janela-grid label{font-size:12.5px; font-weight:700; color:var(--navy);}
+  .janela-grid input{border:1px solid var(--line); border-radius:6px; padding:6px; font-size:12.5px;}
+  .import-info{font-size:11px; color:var(--muted); background:#F8FAFE; border:1px solid var(--line); border-radius:8px; padding:8px 10px; margin-bottom:14px; line-height:1.5;}
+  .fer-cidade-tit{font-weight:700; color:var(--navy); font-size:12.5px; margin-bottom:4px;}
+  .fer-add-row{display:flex; gap:6px; margin-top:6px;}
+  .fer-add-row input{border:1px solid var(--line); border-radius:6px; padding:5px 6px;}
+
+  .rules-wrap{padding:0 26px 20px;}
+  .rules-wrap #regrasBtn{font-size:11.5px; padding:7px 14px;}
+  .note{font-size:11.5px; color:var(--muted); padding:12px 0 0; line-height:1.5;}
+  .note b{color:var(--navy);}
+
+  @media (max-width: 860px){
+    header{padding:14px 16px;}
+    .kpis{padding:12px 16px 0; gap:8px;}
+    .toolbar{padding:10px 16px; gap:8px;}
+    .wrap{padding:0 14px 24px;}
+    .rules-wrap{padding:0 14px 16px;}
+    .modal-box .mb{padding:14px;}
+    .colab-add{grid-template-columns:1fr 1fr; gap:8px 10px;}
+    .colab-add button{grid-column:1 / -1;}
+  }
+  @media (max-width: 640px){
+    .sticky-top-zone{position:static; box-shadow:none;}
+  }
+  @media (max-width: 520px){
+    body{font-size:13px;}
+    header{flex-direction:column; align-items:flex-start; padding:12px 14px; gap:8px;}
+    header .brand{gap:10px;}
+    header .logo{width:34px; height:34px; font-size:15px; border-radius:8px;}
+    header h1{font-size:16px;}
+    header .sub{font-size:10.5px;}
+    header .period{width:100%; font-size:11px; padding:7px 10px;}
+    .kpis{grid-template-columns:repeat(2, 1fr); padding:10px 12px 0; gap:8px;}
+    .kpi{padding:9px 10px;}
+    .kpi .v{font-size:19px;}
+    .kpi .l{font-size:10px;}
+    .toolbar{flex-direction:column; align-items:stretch; padding:10px 12px; gap:8px;}
+    .toolbar .grp{flex-direction:column; align-items:stretch; gap:4px; width:100%; padding:6px 10px;}
+    .toolbar label{font-size:10.5px;}
+    .toolbar select, .toolbar input[type=number]{width:100%; max-width:100%;}
+    #cfgPeriodo{min-width:0;}
+    .toolbar > button{width:100%;}
+    .wrap{padding:0 10px 20px;}
+    .rules-wrap{padding:0 10px 14px;}
+    .panel h2{font-size:11.5px; padding:10px 12px;}
+    thead th.namecol, tbody td.namecol{min-width:150px; padding:6px 8px; font-size:11px;}
+    td.cell{min-width:38px; height:34px;}
+    td.cell .tag{font-size:8.5px;}
+    .legend{gap:8px; padding:8px 10px; font-size:10.5px;}
+    #violPanel .body{padding:10px 12px;}
+    #pop{width:min(250px, calc(100vw - 24px));}
+    .modal-ov{padding:10px;}
+    .modal-box .mh{padding:12px 14px; font-size:13px;}
+    .colab-add{grid-template-columns:1fr;}
+    .colab-add button{grid-column:auto;}
+    .fer-add-row{flex-wrap:wrap;}
+    .janela-grid{grid-template-columns:1fr; gap:6px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="sticky-top-zone">
+<header>
+  <div class="brand">
+    <div class="logo">S</div>
+    <div>
+      <a class="back-link" href="painel_jarvis.html">← Voltar ao Painel Jarvis</a>
+      <a class="back-link" href="painel_dsr_volante.html">↔ Painel DSR Volante</a>
+      <h1>Painel Sobreaviso – Escala Automatizada</h1>
+      <div class="sub">MCLL Telecom · Alloha Fibra · São Luís/MA · Técnicos e Oficiais</div>
+    </div>
+  </div>
+  <div class="period" id="periodoInfo">Período: carregando…</div>
+</header>
+
+<div class="kpis">
+  <div class="kpi ok"><div class="v" id="kConf">–</div><div class="l">Colaboradores em conformidade</div></div>
+  <div class="kpi bad"><div class="v" id="kViol">–</div><div class="l">Violações críticas</div></div>
+  <div class="kpi warn"><div class="v" id="kWarn">–</div><div class="l">Alertas de cobertura/sobreposição</div></div>
+  <div class="kpi purple"><div class="v" id="kHoras">–</div><div class="l">Horas de sobreaviso (período)</div></div>
+  <div class="kpi"><div class="v" id="kAtivos">–</div><div class="l">Colaboradores ativos</div></div>
+  <div class="kpi"><div class="v" id="kCob">–</div><div class="l">Cobertura mínima diária</div></div>
+</div>
+
+<div class="toolbar">
+  <button class="btn-primary" onclick="gerarEscala()" title="Gera a melhor escala possível para reduzir horas extras, evitar sobreposição e respeitar DSR fixo, férias e ancoragens">⚙ Gerar escala automática</button>
+  <button class="btn-navy" onclick="resolverSobreaviso(); renderAll(); lsSave();" title="Reaplica referência de DSR do DSR Volante, feriados, férias e sincronização — não gera SOBREAVISO/DSR novo, só ajusta o que a grade já tem">↻ Recalcular (mantém ajustes)</button>
+  <button class="btn-ghost" onclick="abrirModalAtribuirSemana()" title="Marca uma semana inteira (segunda a domingo) como Sobreaviso pro(s) colaborador(es) selecionado(s) — selecione o checkbox na grade antes">📅 Atribuir semana</button>
+  <div class="grp">
+    <label>Período</label>
+    <select id="cfgPeriodo" onchange="mudarPeriodo()"></select>
+  </div>
+  <div class="grp">
+    <label>Simultâneos/dia</label>
+    <input type="number" id="cfgN" value="1" min="1" max="20" onchange="resolverSobreaviso(); renderAll(); lsSave();" title="Só vale pro rodízio automático — clique em 'Gerar escala automática' pra aplicar">
+  </div>
+  <div class="grp">
+    <label>Colaborador</label>
+    <input type="search" id="filtroColaborador" name="sobreaviso_busca_livre_nao_usuario" value="" autocomplete="new-password" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" readonly onfocus="this.removeAttribute('readonly'); sanearFiltroColaborador();" oninput="atualizarFiltroColaborador(this)" onchange="sanearFiltroColaborador(); renderAll();" style="min-width:140px">
+  </div>
+  <div class="grp">
+    <label>Função</label>
+    <select id="filtroTipo" onchange="filtroTipo=this.value; renderAll();">
+      <option value="">Todas</option>
+      <option value="Tecnico">Técnico</option>
+      <option value="Oficial">Oficial</option>
+    </select>
+  </div>
+  <div class="grp">
+    <label>Equipe</label>
+    <select id="filtroEquipe" onchange="filtroEquipe=this.value; renderAll();"><option value="">Todas as equipes</option></select>
+  </div>
+  <div class="grp">
+    <label>UF</label>
+    <select id="filtroUf" onchange="filtroUf=this.value; renderAll();"><option value="">Todas</option></select>
+  </div>
+  <div class="grp">
+    <label>Localidade</label>
+    <select id="filtroLocalidade" onchange="filtroLocalidade=this.value; renderAll();"><option value="">Todas</option></select>
+  </div>
+  <div class="grp">
+    <label>G.A</label>
+    <select id="filtroGa" onchange="filtroGa=this.value; renderAll();"><option value="">Todos</option></select>
+  </div>
+  <div class="grp">
+    <label>G.O</label>
+    <select id="filtroGo" onchange="filtroGo=this.value; renderAll();"><option value="">Todos</option></select>
+  </div>
+  <button class="btn-ghost" onclick="limparFiltros()">✕ Limpar filtros</button>
+  <button class="btn-ghost" onclick="abrirModalJanelas()">🕒 Horários de sobreaviso</button>
+  <button class="btn-ghost" onclick="abrirModalColab()">👥 Gerenciar colaboradores</button>
+  <button class="btn-ghost" onclick="abrirModalFeriados()">🎉 Feriados</button>
+  <button class="btn-ghost" onclick="abrirModalSync()">☁ Sincronização</button>
+  <button class="btn-ghost" onclick="exportarXlsx()">⬇ Exportar XLSX</button>
+  <button class="btn-danger" onclick="limparAjustes()">✕ Limpar ajustes manuais</button>
+  <button class="btn-danger" onclick="limparTudo()" title="Limpa as colunas de dias/datas do período atual e preserva somente as DSRs; os colaboradores permanecem cadastrados">🗑 Limpar tudo</button>
+</div>
+</div>
+
+<div class="wrap">
+  <div class="panel">
+    <h2>Escala – clique em um dia para ajustar ou importe uma programação por datas</h2>
+    <div id="selecaoInfo" style="display:none; padding:7px 16px; font-size:11px; color:var(--navy); background:#EAF0FF; border-bottom:1px solid var(--line)">
+      <span id="selecaoTexto"></span> · <a href="#" onclick="limparSelecaoColab();return false;" style="color:var(--navy)">Limpar seleção</a>
+    </div>
+    <div class="grid-scroll"><table id="grid"></table></div>
+    <div class="legend">
+      <span><span class="sw" style="background:#EEF3FC"></span>Livre (fora do rodízio)</span>
+      <span><span class="sw" style="background:var(--purple-bg)"></span>Sobreaviso</span>
+      <span><span class="sw" style="background:var(--red)"></span>DSR (ajustado para reduzir horas de sobreaviso)</span>
+      <span><span class="sw" style="background:var(--green)"></span>Folga Banco de Horas (2ª folga da semana — domingo/feriado trabalhado)</span>
+      <span><span class="sw" style="background:var(--yellow)"></span>Feriado</span>
+      <span><span class="sw" style="background:#8FB3F5"></span>Férias</span>
+      <span><span class="sw" style="background:#D9DEEA"></span>Ausência (atestado, INSS, etc.)</span>
+      <span><span class="sw" style="box-shadow:inset 0 0 0 2px var(--orange)"></span>Inconsistência de auditoria</span>
+      <span>🔒 ajuste manual (protegido no recálculo)</span>
+      <span>🎉 feriado (janela de domingo/feriado no cálculo de horas)</span>
+      <span>🛟 equipe reserva cobrindo domingo sem opção na própria cidade</span>
+    </div>
+  </div>
+
+  <div class="panel" id="violPanel">
+    <h2>Auditoria de conformidade – CLT (Sobreaviso, art. 244 §2º)</h2>
+    <div class="body" id="violBody"></div>
+  </div>
+</div>
+
+<div class="rules-wrap">
+  <button class="btn-ghost" id="regrasBtn" onclick="toggleRegras()">📖 Regras <span id="regrasSeta">▾</span></button>
+  <div class="note" id="notaRegras" style="display:none">
+    <b>Sobreaviso (art. 244, §2º da CLT):</b> o colaborador permanece em regime de prontidão, fora do local de trabalho, aguardando ser chamado a qualquer momento; cada hora de sobreaviso é remunerada à razão de 1/3 do valor da hora normal (o painel calcula as <b>horas</b> de sobreaviso, não o valor monetário — isso depende do salário-hora de cada colaborador).<br>
+    <b>Colaboradores novos (cadastro manual ou importação de base) sempre entram com a grade em branco (LIVRE)</b> — nada é gerado automaticamente; o único jeito de preencher SOBREAVISO/DSR é clicar em cada dia manualmente ou clicar no botão <b>⚙ Gerar escala automática</b>, que roda o rodízio abaixo (regras 2 e 3) uma única vez, respeitando os dias já travados (🔒). <b>Regras aplicadas quando o rodízio automático é gerado (ou reaplicadas sobre ajustes manuais, conforme o caso):</b> (1) Nenhum colaborador ativo fica mais de <b>6 dias seguidos em sobreaviso</b> — o mesmo limite de dias consecutivos do Painel DSR Volante; (2) O <b>DSR é volante e antecipado</b>: na semana em que o colaborador está escalado pro plantão, o próprio dia de descanso dele vira a <b>segunda-feira</b> daquela semana (já começa descansado, antes de entrar de prontidão) — o restante da semana (terça a domingo, no máximo 6 dias) fica de sobreaviso; essa regra só vale pra quem NÃO está cadastrado também no Painel DSR Volante — pra colaboradores em comum, o dia de descanso é decidido por lá (ver regra 9); (3) O rodízio é <b>semanal</b>: a cada semana, um grupo de <b>N colaboradores</b> (configurável em "Simultâneos/dia") assume o sobreaviso — o grupo é escolhido pela menor carga acumulada/projetada da lista de ativos, considerando âncora pessoal, férias, DSR fixo e ancoragem Oficial/Técnico, garantindo revezamento justo e estável ao longo do tempo; se não existir combinação suficiente para manter a cobertura sem sobreposição, a auditoria avisa; (4) As <b>horas de sobreaviso</b> são calculadas a partir das janelas configuradas em "🕒 Horários de sobreaviso" — dias úteis (segunda a sexta), sábado e domingo/feriados têm janelas próprias; feriados nacionais e municipais usam a janela de domingo/feriado mesmo quando caem num dia de semana; (5) Ajustes manuais (clique numa célula) ficam travados (🔒) e o motor preserva esses dias ao recalcular, sem sobrescrever; (6) Colaboradores desabilitados em <b>Gerenciar colaboradores</b> saem do motor automático, da auditoria e da grade principal — continuam visíveis (e reativáveis) só dentro de Gerenciar colaboradores; (7) A auditoria avisa quando a <b>cobertura mínima diária</b> configurada (N simultâneos) não é atingida em qualquer dia do período (todo dia conta, já que numa escala manual o dia de descanso de cada um pode ser diferente) — geralmente por causa de ajustes manuais ou ausências (férias, atestado etc.) do colaborador escalado, exigindo substituição manual; (8) A <b>importação de base</b> (👥 Gerenciar colaboradores → Importar base) aceita uma planilha XLSX com colunas Colaborador, Função (Técnico/Oficial), Equipe, UF, Localidade, G.A e G.O — Localidade e UF não são fixas, vêm exatamente como estiverem na planilha; nomes já cadastrados são atualizados, nomes novos são incluídos como ativos; (9) Quando um colaborador desta escala tem o <b>mesmo nome</b> cadastrado no <a href="painel_dsr_volante.html" style="color:var(--purple)">Painel DSR Volante</a>, a sincronização é de <b>mão dupla, cada direção com sua referência</b>: os dias marcados aqui como <b>Sobreaviso</b> são aplicados automaticamente lá (travado 🔒), porque é este motor quem decide quem está de prontidão; já o dia de <b>DSR</b> (descanso) desse colaborador passa a ser decidido <b>pelo Painel DSR Volante</b> — que é quem tem a auditoria de domingo garantido, feriados e banco de horas — e vem de lá pra cá, substituindo a regra 2 ("DSR volante e antecipado") só para quem está em comum nos dois painéis; cada direção só adiciona/ajusta o que lhe compete e nunca sobrescreve um dia já travado manualmente do outro lado — se um ajuste manual mudar depois, o lado correspondente precisa ser revisado lá também; (10) O botão <b>🏖 Férias</b> na lista de colaboradores (dentro de Gerenciar colaboradores) permite cadastrar períodos de férias (data início/fim) — os dias dentro do período são marcados automaticamente como Férias na grade, tirando o colaborador do sobreaviso naqueles dias; se isso deixar a cobertura de alguma semana abaixo do configurado, a auditoria avisa pra o gestor escalar manualmente outro colaborador naqueles dias; (11) Marcando o checkbox de um ou mais colaboradores (ou "selecionar todos" no cabeçalho da grade, que respeita os filtros ativos no momento), o próximo ajuste feito num dia da grade aplica em todos os marcados de uma vez — dá pra editar 1, vários ou todos os colaboradores juntos; (12) O botão <b>🗑 Limpar tudo</b> limpa as colunas de dias/datas do período selecionado e deixa somente as DSRs, mantendo colaboradores, férias cadastradas, vínculos, horários e configurações intactos; (13) Colaboradores com Função <b>Oficial</b> podem ter uma <b>ancoragem manual</b> com um Técnico específico (campo "Ancorar ao técnico" ao cadastrar/editar, dentro de Gerenciar colaboradores) — depois da ancoragem, o Oficial recebe automaticamente a mesma marcação de escala do Técnico referência (o Técnico participa do rodízio automático normalmente; o Oficial só espelha), sem pareamento automático por Equipe; se o Técnico vinculado for removido ou o nome mudar, o vínculo é atualizado ou limpo automaticamente; (14) Cada colaborador pode ter um <b>horário de sobreaviso próprio</b> (botão 🕒 Horário na lista de colaboradores), que substitui a configuração global só pros dias dele quando ativado — sem isso marcado, o colaborador usa sempre a janela global configurada em "🕒 Horários de sobreaviso"; (15) O botão <b>☁ Sincronização</b> compartilha esta escala entre qualquer navegador/dispositivo, gravando o estado num arquivo do repositório GitHub — sem token configurado, o dispositivo ainda recebe as atualizações de outros (leitura); com o token (configurável uma única vez por dispositivo, e reaproveitado pelo Painel DSR Volante e pelo Painel Jarvis), ele também envia as próprias mudanças; a mesma sincronização também é quem leva a mão dupla da regra 9 (Sobreaviso pra lá, DSR de lá pra cá) entre os arquivos remotos dos dois painéis, pra coincidir mesmo quando abertos em aparelhos diferentes; (16) Os filtros da barra de ferramentas (<b>Colaborador, Função, Equipe, UF, Localidade, G.A e G.O</b>) só afetam a <b>visualização</b> — escondem linhas da grade e do "selecionar todos", mas não tiram ninguém do rodízio automático nem da auditoria; os filtros por Equipe/UF/Localidade/G.A/G.O são combináveis entre si (E lógico) e listam só valores realmente cadastrados nos colaboradores; o de Colaborador é busca livre por parte do nome; o botão <b>✕ Limpar filtros</b> reseta todos de uma vez; (17) O botão <b>📅 Atribuir semana</b> marca uma semana inteira (<b>segunda a domingo</b>, 7 dias) como Sobreaviso de uma vez pro(s) colaborador(es) selecionado(s) (mesmo checkbox usado nos ajustes por célula) — é o jeito rápido de montar a escala manualmente respeitando o padrão de blocos semanais, intercalando de colaborador pra colaborador a cada semana (feche o modal, selecione o próximo e escolha a segunda-feira seguinte); sobrescreve o que já estiver nesses 7 dias e trava (🔒) cada célula, igual a um ajuste manual célula a célula.
+    <br><br><b>Ajuste atual dos horários:</b> a semana de sobreaviso inicia na segunda-feira à noite e termina no domingo às 23:59. Na primeira marcação de Sobreaviso, no rodízio automático e em "Atribuir semana", o painel escolhe o DSR pelo dia que mais reduz a carga de horas, preservando a segunda à noite e o domingo quando houver alternativa; se o colaborador também existir no Painel DSR Volante, o DSR de lá continua sendo a referência.
+    <br><b>Otimização atual:</b> o botão "Gerar escala automática" escolhe semanalmente os colaboradores com menor carga projetada/acumulada, evita repetir a semana anterior quando houver alternativa, considera férias, DSR fixo e ancoragens, e tenta manter exatamente o número configurado em "Simultâneos/dia" para não gerar hora extra por sobreposição; se isso não for possível com a base atual, a auditoria avisa.
+    <br><b>DSR fixo por G.O.:</b> colaboradores do G.O. Ivandro Pessoa da Nobrega Alencar permanecem com DSR fixo aos domingos; essa regra tem prioridade sobre rodízio, ancoragem e ajustes manuais de escala, preservando apenas ausências reais.
+    <br><b>Lançamento individual:</b> ao clicar em uma data e marcar Sobreaviso, o painel otimiza automaticamente a solicitação para a mesma Localidade, usando a UF apenas como informação, escolhendo a melhor cobertura da área até domingo sem sobreposição evitável; se a base não permitir cobrir todos os dias, ele avisa quais datas ficaram descobertas.
+  </div>
+</div>
+
+<div id="pop">
+  <div class="ph" id="popTitle"></div>
+  <div class="pb">
+    <div class="opts" id="popOpts"></div>
+    <div class="horas-info" id="popHorasInfo" style="display:none"></div>
+    <div class="pfoot">
+      <button class="btn-ghost" onclick="desbloquearCelula()">🔒 Limpar ajuste</button>
+      <button class="btn-ghost" onclick="fecharPop()">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-ov" id="modalColab">
+  <div class="modal-box">
+    <div class="mh"><span>👥 Gerenciar colaboradores</span><button onclick="fecharModalColab()">✕</button></div>
+    <div class="mb">
+      <div class="import-info">
+        <b>Importar base/escala:</b> planilha XLSX com colunas <b>Colaborador</b>, <b>Função</b> (Técnico ou Oficial), <b>Equipe</b>, <b>UF</b>, <b>Localidade</b>, <b>G.A</b> e <b>G.O</b> (opcionais). Se houver colunas com datas, o painel também importa a programação diária (<b>Sobreaviso</b>, <b>DSR</b>, <b>Livre</b>, férias/ausências etc.) e deixa as células travadas para preservar o que foi planejado.
+        <div style="margin-top:8px">
+          <input type="file" id="importFile" accept=".xlsx,.xls" style="display:none" onchange="importarBaseXlsx(event)">
+          <button class="btn-ghost" onclick="document.getElementById('importFile').click()">⬆ Importar base/escala (XLSX)</button>
+        </div>
+      </div>
+      <div class="colab-add">
+        <div><label>Colaborador</label><input id="colabNome" placeholder="Nome do colaborador"></div>
+        <div><label>Função</label>
+          <select id="colabTipo" onchange="atualizarVisibilidadeTecnicoVinculado()"><option value="Tecnico">Técnico</option><option value="Oficial">Oficial</option></select>
+        </div>
+        <div id="colabTecnicoWrap" style="display:none"><label>Ancorar ao técnico</label><select id="colabTecnicoVinculado"><option value="">— nenhum —</option></select><small style="display:block;margin-top:4px;color:var(--muted);font-size:10.5px">A escala deste Oficial passa a seguir a escala do Técnico escolhido.</small></div>
+        <div><label>Equipe</label><input id="colabEquipe" list="equipesList" placeholder="Ex.: Equipe A"></div>
+        <div style="display:flex;align-items:end"><label class="nc-toggle"><input type="checkbox" id="colabReserva"> 🛟 Equipe reserva (cobre domingo sem ninguém disponível na cidade)</label></div>
+        <div><label>UF</label><input id="colabUf" list="ufsList" placeholder="Ex.: MA"></div>
+        <div><label>Localidade</label><input id="colabLocalidade" list="localidadesList" placeholder="Cidade do colaborador"></div>
+        <div><label>G.A</label><input id="colabGA" placeholder="Gestor de Área"></div>
+        <div><label>G.O</label><input id="colabGO" placeholder="Gestor Operacional"></div>
+        <button class="btn-primary" id="btnIncluirColab" onclick="incluirColaborador()">➕ Incluir</button>
+        <button class="btn-ghost" id="btnCancelarEdicao" onclick="cancelarEdicaoColab()" style="display:none">Cancelar edição</button>
+      </div>
+      <datalist id="equipesList"></datalist>
+      <datalist id="ufsList"></datalist>
+      <datalist id="localidadesList"></datalist>
+      <div class="colab-list-filter">
+        <label>Filtrar lista
+          <select id="colabListaTipoFiltro" onchange="filtroListaColabTipo=this.value; feriasAbertoEi=-1; janelasAbertoEi=-1; renderListaColab()">
+            <option value="">Todos</option>
+            <option value="Tecnico">Técnicos</option>
+            <option value="Oficial">Oficiais</option>
+          </select>
+        </label>
+        <label>Cidade
+          <select id="colabListaLocalidadeFiltro" onchange="filtroListaColabLocalidade=this.value; feriasAbertoEi=-1; janelasAbertoEi=-1; inicioAbertoEi=-1; renderListaColab()">
+            <option value="">Todas</option>
+          </select>
+        </label>
+        <label>UF
+          <select id="colabListaUfFiltro" onchange="filtroListaColabUf=this.value; feriasAbertoEi=-1; janelasAbertoEi=-1; inicioAbertoEi=-1; renderListaColab()">
+            <option value="">Todas</option>
+          </select>
+        </label>
+        <label>Coordenador (G.O.)
+          <select id="colabListaGoFiltro" onchange="filtroListaColabGo=this.value; feriasAbertoEi=-1; janelasAbertoEi=-1; inicioAbertoEi=-1; renderListaColab()">
+            <option value="">Todos</option>
+          </select>
+        </label>
+        <label class="nc-toggle"><input type="checkbox" id="colabListaSemTecnicoFiltro" onchange="filtroListaColabSemTecnico=this.checked; feriasAbertoEi=-1; janelasAbertoEi=-1; inicioAbertoEi=-1; renderListaColab()"> 🔴 Só sem Técnico</label>
+        <span id="colabListaFiltroInfo"></span>
+      </div>
+      <div id="colabLista"></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-ov" id="modalJanelas">
+  <div class="modal-box">
+    <div class="mh"><span>🕒 Horários de sobreaviso</span><button onclick="fecharModalJanelas()">✕</button></div>
+    <div class="mb">
+      <div class="janela-grid">
+        <label>Segunda a Sexta · noite</label>
+        <input type="time" id="janSemIni"><input type="time" id="janSemFim">
+      </div>
+      <div class="janela-grid">
+        <label>Terça a Sexta · madrugada</label>
+        <input type="time" id="janTerSexIni"><input type="time" id="janTerSexFim">
+      </div>
+      <div class="janela-grid">
+        <label>Sábado · madrugada</label>
+        <input type="time" id="janSabMadrIni"><input type="time" id="janSabMadrFim">
+      </div>
+      <div class="janela-grid">
+        <label>Sábado · tarde</label>
+        <input type="time" id="janSabIni"><input type="time" id="janSabFim">
+      </div>
+      <div class="janela-grid">
+        <label>Domingo/Feriado · madrugada</label>
+        <input type="time" id="janDomMadrIni"><input type="time" id="janDomMadrFim">
+      </div>
+      <div class="janela-grid">
+        <label>Domingo/Feriado · dia/noite</label>
+        <input type="time" id="janDomIni"><input type="time" id="janDomFim">
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:6px">
+        <button class="btn-ghost" onclick="fecharModalJanelas()">Cancelar</button>
+        <button class="btn-primary" onclick="salvarJanelas()">Salvar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-ov" id="modalFeriados">
+  <div class="modal-box">
+    <div class="mh"><span>🎉 Feriados</span><button onclick="fecharModalFeriados()">✕</button></div>
+    <div class="mb">
+      <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-bottom:6px">Nacionais — aplicados automaticamente todo ano</div>
+      <div id="feriadosNacLista" style="margin-bottom:18px"></div>
+      <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-bottom:6px">Estaduais — UF dos colaboradores cadastrados (confira a data oficial antes de usar em folha de pagamento)</div>
+      <div id="feriadosUfLista" style="margin-bottom:18px"></div>
+      <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-bottom:6px">Municipais — cidades dos Técnicos cadastrados (confira a data oficial antes de usar em folha de pagamento)</div>
+      <div id="feriadosMuniLista"></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-ov" id="modalSync">
+  <div class="modal-box">
+    <div class="mh"><span>☁ Sincronização entre dispositivos</span><button onclick="fecharModalSync()">✕</button></div>
+    <div class="mb">
+      <p style="font-size:12px;color:var(--muted);margin:0 0 12px">Compartilha esta escala entre qualquer navegador/dispositivo, gravando os dados no repositório do GitHub. Configure o token uma única vez por dispositivo — o mesmo token vale também no Painel DSR Volante e no Painel Jarvis, já que usam o mesmo armazenamento local.</p>
+      <div style="display:flex;gap:8px;align-items:end;margin-bottom:10px;flex-wrap:wrap">
+        <div style="flex:1;min-width:200px"><label style="display:block;font-size:11px;color:var(--muted);margin-bottom:3px">Token do GitHub (Personal Access Token)</label>
+          <input type="password" id="ghSyncTokenInput" placeholder="ghp_..." style="width:100%;border:1px solid var(--line);border-radius:6px;padding:7px 8px;font-size:12.5px">
+        </div>
+        <button class="btn-primary" onclick="salvarTokenSync()">💾 Salvar</button>
+      </div>
+      <div id="ghSyncStatus" style="font-size:12px;color:var(--muted);margin-bottom:12px"></div>
+      <button class="btn-ghost" onclick="sincronizarAgoraManual()">🔄 Sincronizar agora</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-ov" id="modalAtribuirSemana">
+  <div class="modal-box" style="width:min(420px,100%)">
+    <div class="mh"><span>📅 Atribuir semana de sobreaviso</span><button onclick="fecharModalAtribuirSemana()">✕</button></div>
+    <div class="mb">
+      <p style="font-size:12px;color:var(--muted);margin:0 0 10px">Aplica uma semana de sobreaviso (<b>segunda à noite até domingo 23:59</b>) pro(s) colaborador(es) selecionado(s), já escolhendo o descanso que mais reduz horas sem derrubar o início da segunda e o fechamento de domingo quando houver alternativa — sobrescreve o que já estiver nesses dias. Pra intercalar, feche este modal, selecione o próximo colaborador e escolha a segunda-feira seguinte.</p>
+      <div id="atribuirSemanaAlvo" style="font-size:12px;font-weight:600;color:var(--navy);margin-bottom:10px"></div>
+      <label style="display:block;font-size:11px;color:var(--muted);margin-bottom:4px">Segunda-feira de início</label>
+      <input type="date" id="atribuirSemanaData" style="width:100%;border:1px solid var(--line);border-radius:6px;padding:7px 8px;font-size:12.5px;margin-bottom:14px">
+      <button class="btn-primary" style="width:100%" onclick="confirmarAtribuirSemana()">Aplicar semana ajustada</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ================= COLABORADORES ================= */
+/* Sem seed de exemplo: a lista começa vazia e só é preenchida por cadastro manual
+   (Gerenciar colaboradores → Incluir) ou por importação de planilha (Importar base XLSX). */
+let FUNCIONARIOS = [];
+
+const DOWPT = ["DOM","SEG","TER","QUA","QUI","SEX","SÁB"];
+const fmt = d => String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0');
+const fmtFull = d => fmt(d)+'/'+d.getFullYear();
+
+const ST = {
+  LIVRE:{lbl:"LIVRE", cls:"st-LIVRE"},
+  SOBREAVISO:{lbl:"SOBREAV.", cls:"st-SOBREAVISO"},
+  DSR:{lbl:"DSR", cls:"st-DSR"},
+  FOLGA_BH:{lbl:"FOLGA BH", cls:"st-FOLGA_BH"},
+  FERIADO:{lbl:"FERIADO", cls:"st-FERIADO"},
+  FERIAS:{lbl:"FÉRIAS", cls:"st-FERIAS"},
+  ATESTADO:{lbl:"ATEST", cls:"st-AUSENCIA"},
+  AFASTADO:{lbl:"AFAST", cls:"st-AUSENCIA"},
+  INSS:{lbl:"INSS", cls:"st-AUSENCIA"},
+  FALTA:{lbl:"FALTA", cls:"st-AUSENCIA"}
+};
+const OPCOES = ["SOBREAVISO","LIVRE","DSR","FOLGA_BH","FERIADO","FERIAS","ATESTADO","AFASTADO","INSS","FALTA"];
+function nomeKey(s){
+  return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim().toUpperCase();
+}
+function clonarCelulaEscala(cel){
+  return {st:(cel&&cel.st)||'LIVRE', lock:!!(cel&&cel.lock), feriadoNome:(cel&&cel.feriadoNome)||''};
+}
+
+/* ================= FILTROS DE VISUALIZAÇÃO ================= */
+let filtroEquipe = '';
+let filtroTipo = '';
+let filtroColaborador = '';
+let filtroUf = '';
+let filtroLocalidade = '';
+let filtroGa = '';
+let filtroGo = '';
+function valorIndesejadoFiltroColaborador(v){
+  const n = nomeKey(v);
+  return n==='ADMIN' || n==='ADMINISTRADOR';
+}
+function limparFiltroColaboradorCampo(){
+  filtroColaborador = '';
+  const ce = document.getElementById('filtroColaborador');
+  if(!ce) return;
+  ce.value = '';
+  ce.defaultValue = '';
+  ce.setAttribute('value', '');
+}
+function atualizarFiltroColaborador(input){
+  const valor = String(input && input.value || '');
+  if(valorIndesejadoFiltroColaborador(valor)){
+    limparFiltroColaboradorCampo();
+  } else {
+    filtroColaborador = valor;
+  }
+  renderAll();
+}
+function sanearFiltroColaborador(){
+  const ce = document.getElementById('filtroColaborador');
+  if(!ce) return;
+  if(valorIndesejadoFiltroColaborador(ce.value) || valorIndesejadoFiltroColaborador(filtroColaborador)){
+    limparFiltroColaboradorCampo();
+    return;
+  }
+  if(ce.value !== filtroColaborador) ce.value = filtroColaborador || '';
+}
+function _limparSelectFiltro(id){
+  const sel = document.getElementById(id);
+  if(!sel) return;
+  sel.value = '';
+  sel.defaultValue = '';
+  sel.selectedIndex = 0;
+}
+function limparEstadoFiltros(){
+  filtroEquipe=''; filtroTipo=''; filtroUf=''; filtroLocalidade=''; filtroGa=''; filtroGo='';
+  limparFiltroColaboradorCampo();
+  ['filtroTipo','filtroEquipe','filtroUf','filtroLocalidade','filtroGa','filtroGo'].forEach(_limparSelectFiltro);
+}
+function agendarLimpezaFiltrosAposAtualizacao(){
+  [0, 250, 1000, 2500].forEach(ms=>setTimeout(()=>{
+    limparEstadoFiltros();
+    if(periodoAno!=null) renderAll();
+  }, ms));
+}
+function limparFiltros(){
+  limparEstadoFiltros();
+  renderAll();
+}
+
+/* ================= SELEÇÃO MÚLTIPLA DE COLABORADORES ================= */
+/* Marcando o checkbox de um ou mais colaboradores, o próximo ajuste feito num dia da grade
+   aplica em todos os marcados de uma vez — dá pra editar só 1, vários ou todos ao mesmo tempo. */
+let colabsSelecionados = new Set();
+/* Índices de colaboradores ativos que passam por TODOS os filtros de visualização atuais
+   (Colaborador, Função, Equipe, UF, Localidade, G.A, G.O) — usado tanto pra decidir quem
+   aparece na grade quanto quem "selecionar todos" cobre, sempre em sincronia. */
+function _visiveisIdx(){
+  const idx = [];
+  FUNCIONARIOS.forEach((f,ei)=>{
+    if(!f.ativo) return;
+    if(filtroEquipe && (f.equipe||'')!==filtroEquipe) return;
+    if(filtroTipo && f.tipo!==filtroTipo) return;
+    if(filtroUf && (f.uf||'')!==filtroUf) return;
+    if(filtroLocalidade && (f.localidade||'')!==filtroLocalidade) return;
+    if(filtroGa && (f.ga||'')!==filtroGa) return;
+    if(filtroGo && (f.go||'')!==filtroGo) return;
+    if(filtroColaborador && !f.nome.toLowerCase().includes(filtroColaborador.trim().toLowerCase())) return;
+    idx.push(ei);
+  });
+  return idx;
+}
+function toggleSelecaoColab(ei){
+  if(colabsSelecionados.has(ei)) colabsSelecionados.delete(ei); else colabsSelecionados.add(ei);
+  renderAll();
+}
+function toggleSelecionarTodos(){
+  const visiveisIdx = _visiveisIdx();
+  const todosJaMarcados = visiveisIdx.length>0 && visiveisIdx.every(ei=>colabsSelecionados.has(ei));
+  if(todosJaMarcados) colabsSelecionados.clear();
+  else visiveisIdx.forEach(ei=>colabsSelecionados.add(ei));
+  renderAll();
+}
+function limparSelecaoColab(){ colabsSelecionados.clear(); renderAll(); }
+
+/* ================= FERIADOS (idêntico ao Painel DSR Volante) ================= */
+function calcularPascoa(ano){
+  const a=ano%19, b=Math.floor(ano/100), c=ano%100, d=Math.floor(b/4), e=b%4,
+        f=Math.floor((b+8)/25), g=Math.floor((b-f+1)/3), h=(19*a+b-d-g+15)%30,
+        i=Math.floor(c/4), k=c%4, l=(32+2*e+2*i-h-k)%7, m=Math.floor((a+11*h+22*l)/451),
+        mes=Math.floor((h+l-7*m+114)/31), dia=((h+l-7*m+114)%31)+1;
+  return new Date(ano, mes-1, dia);
+}
+const _feriadosNacCache = {};
+function feriadosNacionais(ano){
+  if(_feriadosNacCache[ano]) return _feriadosNacCache[ano];
+  const pascoa = calcularPascoa(ano);
+  const sextaSanta = new Date(pascoa); sextaSanta.setDate(pascoa.getDate()-2);
+  const lista = [
+    {mes:1, dia:1, nome:'Confraternização Universal'},
+    {mes:sextaSanta.getMonth()+1, dia:sextaSanta.getDate(), nome:'Sexta-feira Santa'},
+    {mes:4, dia:21, nome:'Tiradentes'},
+    {mes:5, dia:1, nome:'Dia do Trabalho'},
+    {mes:9, dia:7, nome:'Independência do Brasil'},
+    {mes:10, dia:12, nome:'Nossa Senhora Aparecida'},
+    {mes:11, dia:2, nome:'Finados'},
+    {mes:11, dia:15, nome:'Proclamação da República'},
+    {mes:12, dia:25, nome:'Natal'}
+  ];
+  _feriadosNacCache[ano] = lista;
+  return lista;
+}
+function feriadosMunicipaisPadrao(){
+  return {
+    'São Luis': [ {mes:9, dia:8, nome:'Aniversário de fundação de São Luís (1612)'} ],
+    'Paço do Lumiar': [],
+    'São José de Ribamar': [ {mes:3, dia:19, nome:'São José (padroeiro)'} ]
+  };
+}
+/* ================= FERIADOS ESTADUAIS (por UF dos colaboradores) ================= */
+function feriadosEstaduaisPadrao(){
+  return {
+    'MA': [ {mes:7, dia:28, nome:'Adesão do Maranhão à Independência do Brasil'} ],
+    'PI': [ {mes:10, dia:19, nome:'Dia do Piauí (instalação da província)'} ]
+  };
+}
+function ufNormalizada(uf){
+  return String(uf||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-zA-Z]/g,'').toUpperCase();
+}
+function ufsConfiguradosTecnicos(){
+  const mapa = new Map();
+  const tecnicos = FUNCIONARIOS.filter(f=>f && f.tipo!=='Oficial' && f.uf);
+  const base = tecnicos.length ? tecnicos : FUNCIONARIOS.filter(f=>f && f.uf);
+  base.forEach(f=>{
+    const uf = ufNormalizada(f.uf);
+    if(uf) mapa.set(uf, uf);
+  });
+  return [...mapa.values()].sort((a,b)=>a.localeCompare(b,'pt-BR'));
+}
+function garantirFeriadosUfsConfiguradas(){
+  if(!STORE.feriadosEstaduais) STORE.feriadosEstaduais = feriadosEstaduaisPadrao();
+  const padrao = feriadosEstaduaisPadrao();
+  ufsConfiguradosTecnicos().forEach(uf=>{
+    if(!STORE.feriadosEstaduais[uf]){
+      STORE.feriadosEstaduais[uf] = padrao[uf] ? padrao[uf].map(f=>({...f})) : [];
+    }
+  });
+}
+function ufsFeriadosEstaduais(){
+  garantirFeriadosUfsConfiguradas();
+  return ufsConfiguradosTecnicos();
+}
+function localidadeNormalizada(loc){
+  const raw = String(loc||'').replace(/\s+/g,' ').trim();
+  const s = raw.normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase();
+  if(!s) return '';
+  if(s.includes('PACO')) return 'Paço do Lumiar';
+  if(s.includes('RIBAMAR')) return 'São José de Ribamar';
+  if(s.includes('SAO LUIS') || s.includes('SAO LUIZ')) return 'São Luis';
+  return raw;
+}
+function cidadesConfiguradasTecnicos(){
+  const mapa = new Map();
+  const tecnicos = FUNCIONARIOS.filter(f=>f && f.tipo!=='Oficial' && f.localidade);
+  const base = tecnicos.length ? tecnicos : FUNCIONARIOS.filter(f=>f && f.localidade);
+  base.forEach(f=>{
+    const cidade = localidadeNormalizada(f.localidade);
+    if(cidade) mapa.set(nomeKey(cidade), cidade);
+  });
+  return [...mapa.values()].sort((a,b)=>a.localeCompare(b,'pt-BR'));
+}
+function garantirFeriadosCidadesConfiguradas(){
+  if(!STORE.feriadosMunicipais) STORE.feriadosMunicipais = feriadosMunicipaisPadrao();
+  const padrao = feriadosMunicipaisPadrao();
+  cidadesConfiguradasTecnicos().forEach(cidade=>{
+    if(!STORE.feriadosMunicipais[cidade]){
+      STORE.feriadosMunicipais[cidade] = padrao[cidade] ? padrao[cidade].map(f=>({...f})) : [];
+    }
+  });
+}
+function cidadesFeriadosMunicipais(){
+  garantirFeriadosCidadesConfiguradas();
+  return cidadesConfiguradasTecnicos();
+}
+function slugCidade(c){
+  return String(c).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-zA-Z0-9]+/g,'-').toLowerCase();
+}
+function htmlTxt(s){
+  return String(s==null?'':s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+}
+function jsArgCidade(c){
+  return String(c==null?'':c).replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/"/g,'&quot;');
+}
+function feriadoDoDia(date, localidade, uf){
+  const mes = date.getMonth()+1, dia = date.getDate(), ano = date.getFullYear();
+  const nac = feriadosNacionais(ano).find(f=>f.mes===mes && f.dia===dia);
+  if(nac) return {tipo:'nacional', nome:nac.nome};
+  const ufKey = ufNormalizada(uf);
+  if(ufKey){
+    const est = (STORE.feriadosEstaduais && STORE.feriadosEstaduais[ufKey]) || [];
+    const e = est.find(f=>f.mes===mes && f.dia===dia);
+    if(e) return {tipo:'estadual', nome:e.nome, uf:ufKey};
+  }
+  const cidade = localidadeNormalizada(localidade);
+  if(!cidade) return null;
+  const muni = (STORE.feriadosMunicipais && STORE.feriadosMunicipais[cidade]) || [];
+  const m = muni.find(f=>f.mes===mes && f.dia===dia);
+  if(m) return {tipo:'municipal', nome:m.nome, cidade};
+  return null;
+}
+/* Marca o nome do feriado na célula (informativo, usado no cálculo de horas) sem sobrescrever
+   o status de quem já está de sobreaviso naquele dia — só troca pra FERIADO quem estava LIVRE. */
+function aplicarFeriados(apenasEis){
+  FUNCIONARIOS.forEach((f,ei)=>{
+    if(!f.ativo || !grid[ei]) return;
+    if(apenasEis && !apenasEis.has(ei)) return;
+    for(let d=0; d<NDIAS; d++){
+      const cel = grid[ei][d];
+      const fer = feriadoDoDia(DIAS[d], f.localidade, f.uf);
+      if(!fer){ cel.feriadoNome=''; continue; }
+      cel.feriadoNome = fer.nome;
+      if(!cel.lock && cel.st==='LIVRE') cel.st = 'FERIADO';
+    }
+  });
+}
+
+/* ================= FÉRIAS (períodos cadastrados por colaborador, em Gerenciar colaboradores) ===== */
+/* f.ferias = [{ini:'YYYY-MM-DD', fim:'YYYY-MM-DD'}, ...] — cada colaborador pode ter vários
+   períodos. Aplicado por cima do rodízio (depois de feriados), como FERIAS, respeitando ajustes
+   manuais já travados. Não remove ninguém do rodízio automaticamente: se o dia de férias cair
+   numa semana em que o colaborador estava escalado, a auditoria de cobertura avisa, e o gestor
+   escolhe manualmente quem cobre aquele dia. */
+function estaDeFerias(f, date){
+  if(!Array.isArray(f.ferias) || !f.ferias.length) return false;
+  const t = date.getTime();
+  return f.ferias.some(p=>{
+    if(!p.ini || !p.fim) return false;
+    const ini = new Date(p.ini+'T00:00:00').getTime();
+    const fim = new Date(p.fim+'T23:59:59').getTime();
+    return t>=ini && t<=fim;
+  });
+}
+function aplicarFeriasCadastradas(apenasEis){
+  FUNCIONARIOS.forEach((f,ei)=>{
+    if(!f.ativo || !grid[ei]) return;
+    if(apenasEis && !apenasEis.has(ei)) return;
+    for(let d=0; d<NDIAS; d++){
+      const cel = grid[ei][d];
+      if(!estaDeFerias(f, DIAS[d])) continue;
+      // DSR nunca coexiste com férias: mesmo um DSR travado manualmente (clique forçado)
+      // é substituído por FERIAS. Outros ajustes travados (ex.: SOBREAVISO forçado,
+      // ATESTADO) continuam respeitados — só o DSR é sempre substituído.
+      if(cel.lock && cel.st !== 'DSR') continue;
+      if(cel.st !== 'FERIAS') cel.st = 'FERIAS';
+    }
+  });
+}
+function fmtDataBR(iso){
+  if(!iso) return '';
+  const [a,m,d] = iso.split('-');
+  return `${d}/${m}/${a}`;
+}
+
+/* ================= PERÍODO (idêntico ao Painel DSR Volante: dia 15 ao dia 14) ================= */
+let periodoAno = null, periodoMes = null;
+let D0 = null, NDIAS = 0;
+const DIAS = [];
+
+function periodoKey(ano,mes){ return ano+'-'+String(mes).padStart(2,'0'); }
+function periodoKeyAtual(){ return periodoKey(periodoAno, periodoMes); }
+function parsePeriodoKey(k){ const [a,m]=String(k).split('-'); return {ano:Number(a), mes:Number(m)}; }
+function _periodoStoreAtual(){
+  if(periodoAno==null) return null;
+  const key = periodoKeyAtual();
+  if(!STORE.periodos) STORE.periodos = {};
+  if(!STORE.periodos[key]) STORE.periodos[key] = {porNome:{}};
+  if(!STORE.periodos[key].porNome) STORE.periodos[key].porNome = {};
+  return STORE.periodos[key];
+}
+function marcarGradeLimpaPeriodoAtual(){
+  const p = _periodoStoreAtual();
+  if(p) p.gradeLimpaManual = true;
+}
+function limparMarcaGradeLimpaPeriodoAtual(){
+  if(periodoAno==null || !STORE.periodos) return;
+  const p = STORE.periodos[periodoKeyAtual()];
+  if(p && p.gradeLimpaManual) delete p.gradeLimpaManual;
+}
+function periodoComGradeLimpaManual(){
+  if(periodoAno==null || !STORE.periodos) return false;
+  const p = STORE.periodos[periodoKeyAtual()];
+  return !!(p && p.gradeLimpaManual);
+}
+function periodoDatas(ano,mes){
+  const d0 = new Date(ano, mes-1, 15);
+  const d1 = new Date(mes===12?ano+1:ano, mes===12?0:mes, 14);
+  const ndias = Math.round((d1-d0)/86400000)+1;
+  return {d0, d1, ndias};
+}
+const PERIODO_MIN_ANO = 2026, PERIODO_MIN_MES = 7;
+function periodoAntesDoMinimo(ano, mes){
+  return (ano < PERIODO_MIN_ANO) || (ano === PERIODO_MIN_ANO && mes < PERIODO_MIN_MES);
+}
+function periodoAtualPadrao(){
+  const hoje = new Date();
+  let ano = hoje.getFullYear(), mes = hoje.getMonth()+1;
+  if(hoje.getDate() < 15){ mes -= 1; if(mes===0){ mes=12; ano--; } }
+  if(periodoAntesDoMinimo(ano, mes)) return {ano: PERIODO_MIN_ANO, mes: PERIODO_MIN_MES};
+  return {ano, mes};
+}
+function montarDias(){
+  DIAS.length = 0;
+  for(let i=0;i<NDIAS;i++){ const d=new Date(D0); d.setDate(d.getDate()+i); DIAS.push(d); }
+}
+function fmtCurta(d){ return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0'); }
+const MESES_PT = ["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
+
+function popularSelectPeriodo(){
+  const sel = document.getElementById('cfgPeriodo');
+  if(!sel) return;
+  const hoje = new Date();
+  const opts = [];
+  for(let offset=-12; offset<=12; offset++){
+    let mes = hoje.getMonth()+1 + offset, ano = hoje.getFullYear();
+    while(mes<1){ mes+=12; ano--; }
+    while(mes>12){ mes-=12; ano++; }
+    if(!periodoAntesDoMinimo(ano, mes)) opts.push({ano,mes});
+  }
+  if(!opts.some(o=>o.ano===PERIODO_MIN_ANO && o.mes===PERIODO_MIN_MES)) opts.push({ano:PERIODO_MIN_ANO, mes:PERIODO_MIN_MES});
+  if(STORE.periodoAtual){
+    const p = parsePeriodoKey(STORE.periodoAtual);
+    if(p.ano && p.mes && !periodoAntesDoMinimo(p.ano,p.mes) && !opts.some(o=>o.ano===p.ano && o.mes===p.mes)) opts.push(p);
+  }
+  Object.keys(STORE.periodos||{}).forEach(k=>{
+    const p = parsePeriodoKey(k);
+    if(p.ano && p.mes && !periodoAntesDoMinimo(p.ano,p.mes) && !opts.some(o=>o.ano===p.ano && o.mes===p.mes)) opts.push(p);
+  });
+  opts.sort((a,b)=> (a.ano*12+a.mes) - (b.ano*12+b.mes));
+  sel.innerHTML = opts.map(o=>{
+    const {d0,d1} = periodoDatas(o.ano,o.mes);
+    const key = periodoKey(o.ano,o.mes);
+    const lbl = `${MESES_PT[o.mes-1]}/${o.ano} (${fmtCurta(d0)} – ${fmtCurta(d1)})`;
+    return `<option value="${key}">${lbl}</option>`;
+  }).join('');
+}
+function atualizarSelectPeriodo(){
+  const sel = document.getElementById('cfgPeriodo');
+  if(sel) sel.value = periodoKeyAtual();
+}
+function mudarPeriodo(){
+  const sel = document.getElementById('cfgPeriodo');
+  const {ano,mes} = parsePeriodoKey(sel.value);
+  carregarPeriodo(ano, mes);
+}
+
+/* ================= PERSISTÊNCIA (localStorage — chave própria, independente do DSR Volante) ================= */
+const LS_KEY = 'sobreaviso:v1';
+let STORE = {periodos:{}};
+const JANELAS_PADRAO = {
+  semana:{ini:'20:00', fim:'23:59'},
+  terSex:{ini:'00:01', fim:'07:00'},
+  sabadoMadrugada:{ini:'00:01', fim:'07:00'},
+  sabado:{ini:'14:00', fim:'18:00'},
+  domFerMadrugada:{ini:'00:01', fim:'07:00'},
+  domFer:{ini:'08:00', fim:'23:59'}
+};
+let CFG_JANELAS = clonarJanelasPadrao();
+
+function clonarJanelasPadrao(){
+  return JSON.parse(JSON.stringify(JANELAS_PADRAO));
+}
+function janelaIgual(a, b){
+  return !!a && !!b && String(a.ini||'')===String(b.ini||'') && String(a.fim||'')===String(b.fim||'');
+}
+function cfgAntigaPadrao(c){
+  return c && !c.terSex && !c.sabadoMadrugada && !c.domFerMadrugada &&
+    janelaIgual(c.semana, {ini:'20:00', fim:'23:59'}) &&
+    janelaIgual(c.sabado, {ini:'14:00', fim:'18:00'}) &&
+    janelaIgual(c.domFer, {ini:'08:00', fim:'18:00'});
+}
+function normalizarJanela(j, padrao){
+  if(!j || typeof j!=='object') return {...padrao};
+  return {
+    ini: j.ini==null ? padrao.ini : String(j.ini),
+    fim: j.fim==null ? padrao.fim : String(j.fim)
+  };
+}
+function normalizarJanelas(cfgJanelas){
+  const n = clonarJanelasPadrao();
+  if(!cfgJanelas || typeof cfgJanelas!=='object') return n;
+  if(cfgAntigaPadrao(cfgJanelas)) return n;
+  Object.keys(n).forEach(k=>{
+    if(cfgJanelas[k]) n[k] = normalizarJanela(cfgJanelas[k], n[k]);
+  });
+  return n;
+}
+
+function lsLoad(){
+  try{ const raw = localStorage.getItem(LS_KEY); if(raw) return JSON.parse(raw); }catch(e){}
+  return null;
+}
+
+/* ================= SINCRONIZAÇÃO ENTRE DISPOSITIVOS (GitHub) ================= */
+/* localStorage só sincroniza entre abas do MESMO navegador/dispositivo — pra poder
+   abrir esta escala em qualquer aparelho, o estado (STORE) também é salvo num
+   arquivo do próprio repositório GitHub, mesmo padrão já usado no painel_jarvis.html
+   (mesma chave de token: configure uma vez em qualquer um dos três painéis e vale
+   pros outros dois nesse dispositivo, já que compartilham o mesmo localStorage).
+   Sem token configurado, a leitura (pull) ainda funciona — o repositório é público;
+   só o envio (push) exige token com permissão de escrita. */
+/* Dados em repositório privado: leitura e gravação só pelo Worker, com a sessão do painel Jarvis. */
+const WORKER_URL = 'https://atrix-trigger.acompanhamento-jarvis.workers.dev';
+function ghToken(){ try{ const j = JSON.parse(localStorage.getItem('atrix:wtoken:v1')||'null'); return j && j.t && j.exp > Date.now() ? j.t : ''; }catch(e){ return ''; } }
+/* 2026-12-29: a cópia local prevalece na mescla, então abrir a página não pode bastar para enviar.
+   Só envia o aparelho que já tinha sido configurado para isso (chave antiga presente); os outros só recebem. */
+function podeEnviar(){ return !!ghToken() && !!localStorage.getItem('atrix:gh-sync-token:v1'); }
+async function workerChamar(corpo){
+  const res = await fetch(WORKER_URL, {method:'POST', headers:{'Content-Type':'application/json', Authorization:'Bearer '+ghToken()}, body:JSON.stringify(corpo)});
+  const b = await res.json().catch(()=>({}));
+  if(!res.ok || !b.ok) throw new Error(b.error||('HTTP '+res.status));
+  return b;
+}
+const GH_SYNC_FILE = 'data/sync-sobreaviso.json';
+const GH_SYNC_API = GH_SYNC_FILE;
+const GH_SYNC_FILE_DSR = 'data/sync-dsr-volante.json';
+const GH_SYNC_API_DSR = GH_SYNC_FILE_DSR;
+function ghSetToken(){ /* token pessoal não é mais usado */ }
+/* Marca persistente (chave própria, fora do STORE — sobrevive a um eventual reset forçado)
+   que registra "acabei de zerar tudo aqui, ainda não confirmei que o arquivo
+   remoto também está vazio". Enquanto ela existir, tanto o pull inicial (ao carregar a página)
+   quanto o envio periódico PULAM a mesclagem com o remoto — sem isso, um GitHub que ainda tem
+   os dados de antes do reset (porque o push forçado falhou, ou não havia token
+   configurado na hora) ressuscitava colaboradores e escala a cada carregamento de página,
+   mesmo depois do reset já ter limpado tudo localmente. Só é removida quando um envio (forçado
+   ou não) confirma sucesso — ou seja, quando o remoto finalmente reflete o vazio. */
+const LIMPEZA_PENDENTE_KEY = 'sobreaviso:limpezaPendente:v1';
+function _limpezaPendente(){ try{ return localStorage.getItem(LIMPEZA_PENDENTE_KEY)==='1'; }catch(e){ return false; } }
+function _marcarLimpezaPendente(){ try{ localStorage.setItem(LIMPEZA_PENDENTE_KEY, '1'); }catch(e){} }
+function _limparMarcaLimpezaPendente(){ try{ localStorage.removeItem(LIMPEZA_PENDENTE_KEY); }catch(e){} }
+async function ghFetchState(arquivo){
+  if(!ghToken()) return null;
+  try{
+    const b = await workerChamar({action:'arquivo_get', arquivo});
+    return b.content ? JSON.parse(decodeURIComponent(escape(atob(b.content.replace(/\n/g,''))))) : null;
+  }catch(e){ console.warn('Falha ao ler', arquivo, e); return null; }
+}
+async function ghPushState(arquivo, state){
+  if(!podeEnviar()) return {ok:false, reason:'este aparelho só recebe atualizações'};
+  try{
+    const atual = await workerChamar({action:'arquivo_get', arquivo});
+    const content = btoa(unescape(encodeURIComponent(JSON.stringify(state))));
+    await workerChamar({action:'arquivo_put', arquivo, sha:atual.sha||'', content});
+    return {ok:true};
+  }catch(e){ return {ok:false, reason:e.message}; }
+}
+/* Mescla o estado remoto (deste painel) no STORE local: colaboradores e dias que só
+   existem remoto (outro dispositivo) são preservados; o que este dispositivo já tem
+   local prevalece em caso de conflito — mesma filosofia "local prevalece, remoto
+   preenche o que falta" já usada no painel_jarvis.html, sem tentar mesclar célula a
+   célula um período+colaborador que os dois lados já têm. */
+function mesclarEstadoRemotoSobreaviso(remoto){
+  if(!remoto || typeof remoto!=='object') return false;
+  let mudou = false;
+  if(Array.isArray(remoto.funcionarios)){
+    const locaisPorNome = new Map(FUNCIONARIOS.map(f=>[nomeKey(f.nome), f]));
+    const nomesLocais = new Set(locaisPorNome.keys());
+    remoto.funcionarios.forEach(rf=>{
+      const keyNome = nomeKey(rf && rf.nome);
+      if(!rf || !rf.nome) return;
+      if(nomesLocais.has(keyNome)){
+        const local = locaisPorNome.get(keyNome);
+        if(local && rf.tecnicoVinculado && !local.tecnicoVinculado){
+          local.tecnicoVinculado = rf.tecnicoVinculado;
+          mudou = true;
+        }
+        return;
+      }
+      FUNCIONARIOS.push({nome:rf.nome, tipo:rf.tipo||'Tecnico', equipe:rf.equipe||'', localidade:rf.localidade||'', uf:rf.uf||'', ga:rf.ga||'', go:rf.go||'', ferias:Array.isArray(rf.ferias)?rf.ferias:[], tecnicoVinculado:rf.tecnicoVinculado||'', janelasCustom:rf.janelasCustom?normalizarJanelas(rf.janelasCustom):null, dataInicialSobreaviso:rf.dataInicialSobreaviso||'', reserva:!!rf.reserva, ativo:rf.ativo!==false});
+      grid.push(DIAS.map(()=>({st:"LIVRE", lock:false, feriadoNome:""})));
+      nomesLocais.add(keyNome);
+      mudou = true;
+    });
+  }
+  if(remoto.periodos){
+    if(!STORE.periodos) STORE.periodos = {};
+    const keyAtual = periodoAno!=null ? periodoKeyAtual() : null;
+    Object.entries(remoto.periodos).forEach(([key,p])=>{
+      if(!p || !p.porNome) return;
+      if(!STORE.periodos[key]) STORE.periodos[key] = {porNome:{}};
+      const periodoLimpoRemoto = !!p.gradeLimpaManual;
+      const periodoLimpoLocal = !!STORE.periodos[key].gradeLimpaManual;
+      /* Só aceita a marca de "período limpo" do remoto se o LOCAL também concordar que
+         está limpo. Sem essa checagem, um remoto desatualizado (ex.: ping-pong do
+         debounce de 1.5s entre clicar em "Limpar tudo" e, logo em seguida, "Gerar
+         escala automática" — o push da limpeza ainda não chegou no GitHub quando o
+         pull da geração nova roda) apagava silenciosamente uma escala recém-gerada
+         aqui, sem nenhum aviso: o remoto "antigo" dizia período limpo, e essa marca
+         sozinha já bastava pra sobrescrever tudo. Agora só aplica quando os dois
+         lados concordam — remoto sozinho nunca mais derruba dado local mais novo. */
+      const aplicarLimpezaRemota = periodoLimpoRemoto && periodoLimpoLocal;
+      if(aplicarLimpezaRemota && !STORE.periodos[key].gradeLimpaManual){
+        STORE.periodos[key].gradeLimpaManual = true;
+        mudou = true;
+      }
+      Object.entries(p.porNome).forEach(([nome,cels])=>{
+        if(aplicarLimpezaRemota || !STORE.periodos[key].porNome[nome]){
+          STORE.periodos[key].porNome[nome] = cels;
+          if(key===keyAtual && Array.isArray(cels) && cels.length===NDIAS){
+            const ei = FUNCIONARIOS.findIndex(f=>f.nome===nome);
+            if(ei>=0){ grid[ei] = cels.map(c=>({st:c.st, lock:!!c.lock, feriadoNome:c.feriadoNome||''})); mudou = true; }
+          }
+        }
+      });
+      if(aplicarLimpezaRemota && key===keyAtual){
+        FUNCIONARIOS.forEach((f,ei)=>{
+          if(!grid[ei]) grid[ei] = DIAS.map(()=>({st:"LIVRE", lock:false, feriadoNome:""}));
+          if(!STORE.periodos[key].porNome[f.nome]){
+            const cels = DIAS.map(()=>({st:"LIVRE", lock:false, feriadoNome:""}));
+            STORE.periodos[key].porNome[f.nome] = cels;
+            grid[ei] = cels.map(c=>({st:c.st, lock:!!c.lock, feriadoNome:c.feriadoNome||''}));
+            mudou = true;
+          }
+        });
+      }
+    });
+  }
+  if(remoto.feriadosMunicipais && !STORE.feriadosMunicipais) STORE.feriadosMunicipais = remoto.feriadosMunicipais;
+  if(remoto.feriadosEstaduais && !STORE.feriadosEstaduais) STORE.feriadosEstaduais = remoto.feriadosEstaduais;
+  if(mudou) ordenarColaboradoresAZ();
+  return mudou;
+}
+let _ghPushTimer = null;
+let _syncRemotoInicialConcluido = false;
+let _envioRemotoPendenteAposInicial = false;
+function agendarEnvioRemoto(){
+  clearTimeout(_ghPushTimer);
+  if(!_syncRemotoInicialConcluido && !_limpezaPendente()){
+    _envioRemotoPendenteAposInicial = true;
+    return;
+  }
+  _ghPushTimer = setTimeout(sincronizarEnviarRemoto, 1500);
+}
+function atualizarStoreDaMemoria(){
+  salvarGridPeriodoAtual();
+  STORE.funcionarios = FUNCIONARIOS.map(f=>({nome:f.nome, tipo:f.tipo, equipe:f.equipe, localidade:f.localidade, uf:f.uf, ga:f.ga, go:f.go, ativo:f.ativo, ferias:f.ferias||[], tecnicoVinculado:f.tecnicoVinculado||'', janelasCustom:f.janelasCustom?normalizarJanelas(f.janelasCustom):null, dataInicialSobreaviso:f.dataInicialSobreaviso||'', reserva:!!f.reserva}));
+  STORE.cfg = cfg();
+  STORE.janelas = normalizarJanelas(CFG_JANELAS);
+  STORE.periodoAtual = periodoAno!=null ? periodoKeyAtual() : STORE.periodoAtual;
+  if(!STORE.feriadosMunicipais) STORE.feriadosMunicipais = feriadosMunicipaisPadrao();
+  if(!STORE.feriadosEstaduais) STORE.feriadosEstaduais = feriadosEstaduaisPadrao();
+}
+function liberarEnvioRemotoInicial(){
+  _syncRemotoInicialConcluido = true;
+  if(_envioRemotoPendenteAposInicial){
+    _envioRemotoPendenteAposInicial = false;
+    agendarEnvioRemoto();
+  }
+}
+/* forcarSobrescrever=true pula o "pull + mescla" antes de enviar — usado em resets forçados (e
+   automaticamente sempre que _limpezaPendente() estiver ativa), porque mesclar traria de volta
+   do GitHub exatamente os colaboradores/períodos que acabaram de ser apagados aqui (a mescla
+   normal trata "o que só existe remoto" como algo a preservar, o que é o comportamento certo
+   no dia a dia mas o errado logo depois de um reset completo). */
+async function sincronizarEnviarRemoto(forcarSobrescrever){
+  const status = document.getElementById('ghSyncStatus');
+  if(!podeEnviar()) return {ok:false, reason:'sem-token'};
+  try{
+    if(status){ status.textContent='Sincronizando…'; status.style.color='var(--muted)'; }
+    if(!forcarSobrescrever && !_limpezaPendente()){
+      const remoto = await ghFetchState(GH_SYNC_API);
+      if(remoto){
+        const mudou = mesclarEstadoRemotoSobreaviso(remoto);
+        if(mudou){ atualizarTelaAposMesclaSobreaviso(); }
+      }
+    }
+    atualizarStoreDaMemoria();
+    const r = await ghPushState(GH_SYNC_API, STORE);
+    if(r.ok) _limparMarcaLimpezaPendente(); // remoto confirmado vazio (ou o que quer que STORE seja agora)
+    if(status){
+      status.textContent = r.ok ? ('Sincronizado às '+new Date().toLocaleTimeString('pt-BR').slice(0,5)) : ('Erro: '+r.reason);
+      status.style.color = r.ok ? 'var(--green)' : 'var(--red)';
+    }
+    return r;
+  }catch(e){
+    if(status){ status.textContent = 'Erro: '+e.message; status.style.color='var(--red)'; }
+    return {ok:false, reason:e.message};
+  }
+}
+async function sincronizarReceberRemotoInicial(){
+  try{
+    if(_limpezaPendente()){
+      // Reset feito antes (aqui ou noutro dispositivo com a mesma marca) ainda não foi
+      // confirmado no remoto — tenta empurrar o vazio de novo em vez de mesclar (o que
+      // ressuscitaria exatamente o que o reset apagou).
+      await sincronizarEnviarRemoto(true);
+      return;
+    }
+    const remoto = await ghFetchState(GH_SYNC_API);
+    if(remoto){
+      const mudou = mesclarEstadoRemotoSobreaviso(remoto);
+      if(mudou){ atualizarTelaAposMesclaSobreaviso(); lsSave(); }
+    }
+  }catch(e){ console.warn('Falha ao buscar estado remoto do Sobreaviso:', e); }
+  finally{ liberarEnvioRemotoInicial(); }
+}
+function abrirModalSync(){
+  const el = document.getElementById('ghSyncTokenInput');
+  if(el) el.style.display = 'none';
+  const status = document.getElementById('ghSyncStatus');
+  if(status){ status.textContent = podeEnviar() ? 'Conectado: este aparelho recebe e envia atualizações.' : ghToken() ? 'Conectado: este aparelho só recebe atualizações, não envia.' : 'Entre no painel Jarvis neste navegador para receber atualizações.'; status.style.color='var(--muted)'; }
+  document.getElementById('modalSync').classList.add('show');
+}
+function fecharModalSync(){ document.getElementById('modalSync').classList.remove('show'); }
+function salvarTokenSync(){
+  const el = document.getElementById('ghSyncTokenInput');
+  ghSetToken(el ? el.value.trim() : '');
+  sincronizarAgoraManual();
+}
+async function sincronizarAgoraManual(){
+  const status = document.getElementById('ghSyncStatus');
+  if(status){ status.textContent='Sincronizando…'; status.style.color='var(--muted)'; }
+  limparEstadoFiltros();
+  if(periodoAno!=null) renderAll();
+  await sincronizarEnviarRemoto();
+  await sincronizarComDsrVolanteRemoto();
+  limparEstadoFiltros();
+  if(periodoAno!=null) renderAll();
+  agendarLimpezaFiltrosAposAtualizacao();
+  if(status && podeEnviar()){
+    const atual = status.textContent;
+    if(!/Erro/.test(atual)) status.textContent = 'Sincronizado às '+new Date().toLocaleTimeString('pt-BR').slice(0,5);
+  }
+}
+function salvarGridPeriodoAtual(){
+  if(!grid.length || periodoAno==null) return;
+  const periodo = _periodoStoreAtual();
+  if(!periodo) return;
+  FUNCIONARIOS.forEach((f,ei)=>{
+    if(grid[ei]) periodo.porNome[f.nome] = grid[ei].map(c=>({st:c.st, lock:!!c.lock, feriadoNome:c.feriadoNome||''}));
+  });
+}
+function lsSave(){
+  try{
+    atualizarStoreDaMemoria();
+    localStorage.setItem(LS_KEY, JSON.stringify(STORE));
+    agendarEnvioRemoto();
+  }catch(e){ console.warn('Falha ao salvar estado local:', e); }
+}
+function aplicarCfgSalvo(){
+  if(STORE.cfg && STORE.cfg.n) document.getElementById('cfgN').value = STORE.cfg.n;
+  CFG_JANELAS = normalizarJanelas(STORE.janelas || CFG_JANELAS);
+}
+function cfg(){
+  return { n: Math.max(1, parseInt(document.getElementById('cfgN').value)||1) };
+}
+function cfgN(){ return cfg().n; }
+
+/* ================= CÁLCULO DE HORAS DE SOBREAVISO ================= */
+function minutosDeJanela(ini, fim){
+  if(!ini || !fim || ini===fim) return 0;
+  const [ih,im] = String(ini||'0:0').split(':').map(Number);
+  const [fh,fm] = String(fim||'0:0').split(':').map(Number);
+  let iniM = (ih||0)*60+(im||0), fimM = (fh||0)*60+(fm||0);
+  if(fimM <= iniM) fimM += 1440;
+  return fimM - iniM;
+}
+function janelaAtiva(j){
+  return !!j && !!j.ini && !!j.fim && j.ini!==j.fim && minutosDeJanela(j.ini, j.fim)>0;
+}
+function janelasDoColaborador(ei){
+  const f = ei!=null ? FUNCIONARIOS[ei] : null;
+  return normalizarJanelas((f && f.janelasCustom) ? f.janelasCustom : CFG_JANELAS);
+}
+function janelasConfiguradasDoDia(date, ei, feriadoNome){
+  const f = ei!=null ? FUNCIONARIOS[ei] : null;
+  const cfg = janelasDoColaborador(ei);
+  const feriado = feriadoNome || (f ? feriadoDoDia(date, f.localidade, f.uf) : null);
+  const dow = date.getDay();
+  let janelas;
+  if(feriado || dow===0) janelas = [cfg.domFerMadrugada, cfg.domFer];
+  else if(dow===6) janelas = [cfg.sabadoMadrugada, cfg.sabado];
+  else if(dow>=2 && dow<=5) janelas = [cfg.terSex, cfg.semana];
+  else janelas = [cfg.semana];
+  return janelas.filter(janelaAtiva);
+}
+function janelaDoDia(cel, date, ei){
+  return janelasConfiguradasDoDia(date, ei, cel && cel.feriadoNome);
+}
+function horasSobreavisoDia(cel, date, ei){
+  if(cel.st !== 'SOBREAVISO') return 0;
+  const mins = janelaDoDia(cel, date, ei).reduce((acc,j)=>acc+minutosDeJanela(j.ini, j.fim), 0);
+  return Math.round((mins/60)*10)/10;
+}
+function calcularHorasSobreaviso(ei){
+  if(!grid[ei]) return 0;
+  let total = 0;
+  for(let d=0; d<NDIAS; d++) total += horasSobreavisoDia(grid[ei][d], DIAS[d], ei);
+  return Math.round(total*10)/10;
+}
+/* Mostra o horário de início e fim do sobreaviso naquele dia — na data (tooltip/badge da
+   célula) e no popover de ajuste, além da duração já calculada. */
+function fmtHoraCompacta(hhmm){
+  const s = String(hhmm||'');
+  const [h,m] = s.split(':');
+  return (m==='00') ? String(Number(h)) : s;
+}
+function fmtJanelaCompacta(cel, date, ei){
+  if(cel.st !== 'SOBREAVISO') return '';
+  const janelas = janelaDoDia(cel, date, ei);
+  if(janelas.length===0) return '';
+  if(janelas.length>1) return `${horasSobreavisoDia(cel, date, ei)}h`;
+  const j = janelas[0];
+  return `${fmtHoraCompacta(j.ini)}-${fmtHoraCompacta(j.fim)}`;
+}
+function textoJanelaDia(cel, date, ei){
+  if(cel.st !== 'SOBREAVISO') return '';
+  const janelas = janelaDoDia(cel, date, ei);
+  const horas = horasSobreavisoDia(cel, date, ei);
+  const texto = janelas.length ? janelas.map(j=>`${j.ini} às ${j.fim}`).join(' e ') : 'sem janela configurada';
+  return `Sobreaviso: ${texto} (${horas}h)`;
+}
+function minutosSobreavisoConfigurado(date, ei){
+  return janelasConfiguradasDoDia(date, ei).reduce((acc,j)=>acc+minutosDeJanela(j.ini, j.fim), 0);
+}
+function ordemSemana(dow){ return dow===0 ? 6 : dow-1; }
+function indicesSemanaSobreaviso(di){
+  const seg = segundaFeiraDe(DIAS[di]);
+  const idxs = [];
+  for(let k=0; k<7; k++){
+    const dia = new Date(seg);
+    dia.setDate(seg.getDate()+k);
+    const idx = _indiceDoDia(dia);
+    if(idx!==-1) idxs.push(idx);
+  }
+  return idxs;
+}
+function indicesSemanaSobreavisoAPartir(di){
+  return indicesSemanaSobreaviso(di).filter(idx=>idx>=di);
+}
+function _podeDescansarSemQuebrarInicioFimSemana(idx, idxs){
+  if(idxs.length<=2) return true;
+  return idx!==idxs[0] && idx!==idxs[idxs.length-1];
+}
+function pesoReducaoHorasSobreaviso(ei, idx){
+  const date = DIAS[idx];
+  const mins = minutosSobreavisoConfigurado(date, ei);
+  const dow = date.getDay();
+  const f = FUNCIONARIOS[ei] || {};
+  const feriado = !!feriadoDoDia(date, f.localidade, f.uf);
+  const pesoFimSemana = dow===6 ? 0.50 : 0;
+  const pesoFeriado = feriado ? 0.75 : 0;
+  return mins + pesoFimSemana + pesoFeriado;
+}
+function melhorDiaDescansoSobreaviso(ei, idxs, evitarIdx){
+  let candidatosBase = idxs.filter(idx=>_podeDescansarSemQuebrarInicioFimSemana(idx, idxs));
+  if(!candidatosBase.length) candidatosBase = idxs.slice();
+  if(evitarIdx!=null){
+    const semDiaEscolhido = candidatosBase.filter(idx=>idx!==evitarIdx);
+    if(semDiaEscolhido.length) candidatosBase = semDiaEscolhido;
+  }
+  if(candidatosBase.length<=2 && idxs.length<=2 && evitarIdx!=null){
+    const semInicioFim = candidatosBase.filter(idx=>idx!==evitarIdx && idx!==idxs[idxs.length-1]);
+    candidatosBase = semInicioFim;
+  }
+  const candidatos = candidatosBase;
+  if(!candidatos.length) return -1;
+  let melhor = candidatos.length ? candidatos[0] : -1, maiorReducao = -Infinity, melhorOrdem = -Infinity;
+  candidatos.forEach(idx=>{
+    const reducao = pesoReducaoHorasSobreaviso(ei, idx);
+    const ordem = ordemSemana(DIAS[idx].getDay());
+    if(reducao > maiorReducao || (reducao===maiorReducao && ordem > melhorOrdem)){
+      melhor = idx; maiorReducao = reducao; melhorOrdem = ordem;
+    }
+  });
+  return melhor;
+}
+function statusSobreavisoAjustadoSemana(ei, di, evitarDescansoIdx, idxsBase){
+  const idxs = idxsBase || indicesSemanaSobreaviso(di);
+  const descanso = melhorDiaDescansoSobreaviso(ei, idxs, evitarDescansoIdx);
+  if(di===descanso) return 'DSR';
+  return minutosSobreavisoConfigurado(DIAS[di], ei)>0 ? 'SOBREAVISO' : 'LIVRE';
+}
+function semanaTemSobreaviso(ei, di){
+  return indicesSemanaSobreavisoAPartir(di).some(idx=>idx!==di && grid[ei] && grid[ei][idx] && grid[ei][idx].st==='SOBREAVISO');
+}
+function aplicarPrimeiraMarcacaoSobreaviso(ei, di){
+  if(semanaTemSobreaviso(ei, di)) return false;
+  const idxs = indicesSemanaSobreavisoAPartir(di);
+  let mudou = false;
+  idxs.forEach(idx=>{
+    const cel = grid[ei] && grid[ei][idx];
+    if(!cel || (cel.lock && idx!==di)) return;
+    const novo = statusSobreavisoAjustadoSemana(ei, idx, di, idxs);
+    const deveTravar = true;
+    if(cel.st!==novo || cel.lock!==deveTravar){
+      cel.st = novo;
+      cel.lock = deveTravar;
+      mudou = true;
+    }
+  });
+  return mudou;
+}
+
+/* grade: grid[e][d] = {st, lock, feriadoNome} */
+let grid = [];
+function novaGrade(){
+  grid = FUNCIONARIOS.map(()=> DIAS.map(()=> ({st:"LIVRE", lock:false, feriadoNome:""})));
+}
+
+/* ================= CARREGAR / TROCAR PERÍODO ================= */
+function carregarPeriodo(ano, mes){
+  salvarGridPeriodoAtual();
+  colabsSelecionados.clear(); // seleção de colaboradores é só do período atual, não persiste
+  periodoAno = ano; periodoMes = mes;
+  const {d0, ndias} = periodoDatas(ano, mes);
+  D0 = d0; NDIAS = ndias;
+  montarDias();
+  const key = periodoKeyAtual();
+  const salvo = STORE.periodos && STORE.periodos[key];
+  grid = FUNCIONARIOS.map(f=>{
+    const cels = salvo && salvo.porNome && salvo.porNome[f.nome];
+    if(cels && cels.length===NDIAS) return cels.map(c=>({st:c.st, lock:!!c.lock, feriadoNome:c.feriadoNome||''}));
+    return DIAS.map(()=>({st:"LIVRE", lock:false, feriadoNome:""}));
+  });
+  if(salvo && salvo.gradeLimpaManual) limparGradeMantendoApenasDsrs();
+  else resolverSobreaviso();
+  renderAll();
+  atualizarSelectPeriodo();
+  lsSave();
+}
+
+/* ================= MOTOR DE RODÍZIO ================= */
+/* Semana de referência = segunda a domingo. Um índice absoluto de semana (contado a partir de
+   uma data-base fixa) garante rodízio contínuo e determinístico entre competências — quem pegou
+   uma semana num período não tende a pegar a mesma posição no período seguinte. */
+function segundaFeiraDe(date){
+  const d = new Date(date);
+  const dow = d.getDay();
+  const diff = (dow===0 ? -6 : 1-dow);
+  d.setDate(d.getDate()+diff);
+  d.setHours(0,0,0,0);
+  return d;
+}
+const EPOCH_SEGUNDA = new Date(2026,0,5); // primeira segunda-feira de 2026 — data-base fixa do rodízio
+function semanaAbsoluta(date){
+  const seg = segundaFeiraDe(date);
+  return Math.floor((seg - EPOCH_SEGUNDA) / (7*86400000));
+}
+/* Bloco de sobreaviso: começa na segunda-feira à noite e termina no domingo às 23:59. A geração
+   automática escolhe a cada semana a combinação com menor carga acumulada/projetada, evita
+   repetir a semana anterior quando há alternativa, considera férias, DSR fixo e o peso das
+   ancoragens Oficial/Técnico, e só excede "Simultâneos/dia" quando não existe combinação viável
+   para cumprir a cobertura configurada. */
+
+/* ================= SINCRONIZAÇÃO COM O PAINEL DSR VOLANTE ================= */
+/* Os dois painéis são servidos do mesmo domínio (GitHub Pages), então o localStorage é
+   compartilhado entre eles. A relação agora é de MÃO DUPLA, cada direção com sua própria
+   referência: (1) SOBREAVISO → DSR Volante: os dias marcados aqui como SOBREAVISO são
+   gravados diretamente no período correspondente de lá (travados 🔒), porque é este motor
+   quem decide quem está de prontidão; (2) DSR Volante → aqui: o dia de DSR (descanso) de um
+   colaborador em comum é decidido PELO PAINEL DSR VOLANTE (que já tem auditoria de domingo
+   garantido, feriados, banco de horas etc.) e trazido pra cá — ver aplicarDsrDoDsrVolante()
+   mais abaixo. Cada direção só ADICIONA/ajusta o que lhe compete e nunca sobrescreve um dia
+   já travado manualmente do outro lado. */
+const DSR_LS_KEY = 'dsrVolante:v1';
+/* Núcleo puro da sincronização SOBREAVISO → DSR Volante: recebe um dsrStore (vindo do
+   localStorage local OU de um pull remoto do GitHub — mesmo formato nos dois casos) e força
+   nele os dias de SOBREAVISO decididos por este motor. Extraído assim pra ser reaproveitado
+   tanto pela sincronia local (mesma aba/navegador) quanto pela remota (entre dispositivos),
+   sem duplicar a lógica de dia a dia. */
+function _aplicarForcaSobreavisoEmDsrStore(dsrStore, key){
+  if(!dsrStore || !Array.isArray(dsrStore.funcionarios) || !dsrStore.funcionarios.length) return {sincronizados:0, colaboradores:0, emComum:0, gravar:false};
+  if(!dsrStore.periodos) dsrStore.periodos = {};
+  if(!dsrStore.periodos[key]) dsrStore.periodos[key] = {porNome:{}};
+  const porNome = dsrStore.periodos[key].porNome;
+
+  let diasSincronizados = 0, colaboradoresAtualizados = 0, colaboradoresEmComum = 0, gravar = false;
+  FUNCIONARIOS.forEach((f, ei)=>{
+    if(!f.ativo || !grid[ei]) return;
+    const existeNoDsr = dsrStore.funcionarios.some(df=>String(df.nome||'').trim().toUpperCase()===f.nome.trim().toUpperCase());
+    if(!existeNoDsr) return;
+    colaboradoresEmComum++;
+    let cels = porNome[f.nome];
+    if(!cels || cels.length!==NDIAS){
+      cels = DIAS.map(()=>({st:'TRABALHO', lock:false, he:0, plantao:0, feriadoNome:'', motivoFeriado:false}));
+    }
+    let colabMudou = false;
+    for(let d=0; d<NDIAS; d++){
+      const stOrigem = grid[ei][d].st;
+      // Só SOBREAVISO vai nesta direção — o DSR agora é decidido pelo Painel DSR Volante
+      // (referência) e vem na direção contrária, ver aplicarDsrDoDsrVolante().
+      if(stOrigem !== 'SOBREAVISO') continue;
+      const cel = cels[d];
+      // NUNCA sobrescreve um dia que já é DSR lá — mesmo sem estar travado (o motor do DSR
+      // Volante não trava os dias que ele mesmo gera automaticamente), esse dia é a
+      // referência e não pode ser substituído por SOBREAVISO vindo daqui.
+      if(cel.st === 'DSR') continue;
+      if(cel.lock && cel.st!==stOrigem) continue; // respeita ajuste manual já existente lá (ex.: férias)
+      if(cel.st !== stOrigem || !cel.lock){
+        cel.st = stOrigem; cel.he = 0; cel.plantao = 0; cel.feriadoNome=''; cel.motivoFeriado=false; cel.lock = true;
+        colabMudou = true; diasSincronizados++;
+      }
+    }
+    porNome[f.nome] = cels;
+    if(colabMudou){ colaboradoresAtualizados++; gravar = true; }
+  });
+  return {sincronizados: diasSincronizados, colaboradores: colaboradoresAtualizados, emComum: colaboradoresEmComum, gravar};
+}
+function sincronizarComDsrVolante(){
+  let dsrStore;
+  try{
+    const raw = localStorage.getItem(DSR_LS_KEY);
+    if(!raw) return {sincronizados:0, colaboradores:0, emComum:0};
+    dsrStore = JSON.parse(raw);
+  }catch(e){ return {sincronizados:0, colaboradores:0, emComum:0}; }
+  if(periodoAno==null) return {sincronizados:0, colaboradores:0, emComum:0};
+  const r = _aplicarForcaSobreavisoEmDsrStore(dsrStore, periodoKeyAtual());
+  if(r.gravar){
+    try{ localStorage.setItem(DSR_LS_KEY, JSON.stringify(dsrStore)); }catch(e){}
+  }
+  return r;
+}
+/* Mesma força de sincronização, mas contra o arquivo remoto do Painel DSR Volante no
+   GitHub (data/sync-dsr-volante.json) — pra quem abre os dois painéis em
+   dispositivos diferentes também ver o SOBREAVISO coincidindo, e não só quando
+   os dois estão na mesma aba/navegador. Só grava de volta se algo realmente mudou,
+   e só se houver token configurado (leitura não precisa, escrita precisa). */
+async function sincronizarComDsrVolanteRemoto(){
+  if(periodoAno==null) return;
+  try{
+    const remoto = await ghFetchState(GH_SYNC_API_DSR);
+    if(!remoto || !Array.isArray(remoto.funcionarios) || !remoto.funcionarios.length) return;
+    const r = _aplicarForcaSobreavisoEmDsrStore(remoto, periodoKeyAtual());
+    if(r.gravar && podeEnviar()){
+      await ghPushState(GH_SYNC_API_DSR, remoto);
+    }
+  }catch(e){ console.warn('Falha ao sincronizar SOBREAVISO remoto:', e); }
+}
+/* ── DSR Volante → aqui (NOVO): o dia de DSR de um colaborador em comum passa a ser
+   decidido pelo Painel DSR Volante, referência única pra esse dado. O rodízio (acima) ainda
+   atribui um DSR provisório pelo maior impacto de redução de horas (não sabe, na hora, quem é
+   compartilhado) — esta função corrige isso por cima: aplica o DSR real de quem é
+   compartilhado E desfaz qualquer DSR "órfão" que a regra provisória tenha colocado num dia
+   que a referência não marcou, sem sobrescrever um ajuste manual já travado aqui. Roda tanto
+   com dados locais (mesma aba/navegador) quanto remotos (outro dispositivo), mesma lógica. */
+function _nomesNoDsrStore(dsrStore){
+  if(!dsrStore || !Array.isArray(dsrStore.funcionarios)) return new Set();
+  return new Set(dsrStore.funcionarios.map(f=>String(f.nome||'').trim().toUpperCase()));
+}
+/* Limite de segurança pra correção automática do DSR Volante: o mesmo limite de 6 dias
+   já usado na auditoria (CONSECUTIVO). Uma referência normal costuma divergir em 1 dia
+   por semana no máximo (o rodízio daqui "chuta" um DSR provisório até saber quem é
+   compartilhado); se a diferença passar de 6 dias pro mesmo colaborador, é sinal de que
+   uma das duas referências está desatualizada/dessincronizada — nesse caso NÃO aplica
+   sozinho (evita apagar em massa uma escala recém-gerada), só avisa o gestor. */
+const DSR_SYNC_LIMITE_DIAS = 6;
+function _aplicarDsrDeDsrStore(dsrStore, key){
+  if(!dsrStore || !dsrStore.periodos || !dsrStore.periodos[key]) return {mudou:false, pendentes:[]};
+  const porNome = dsrStore.periodos[key].porNome;
+  if(!porNome) return {mudou:false, pendentes:[]};
+  const nomes = _nomesNoDsrStore(dsrStore);
+  let mudou = false;
+  const pendentes = [];
+  FUNCIONARIOS.forEach((f, ei)=>{
+    if(!f.ativo || !grid[ei]) return;
+    if(!nomes.has(f.nome.trim().toUpperCase())) return;
+    const cels = porNome[f.nome];
+    if(!cels || cels.length!==NDIAS) return;
+    let alteracoes = 0;
+    for(let d=0; d<NDIAS; d++){
+      const cel = grid[ei][d];
+      if(cel.lock) continue;
+      const deveSerDsr = cels[d].st === 'DSR';
+      if((deveSerDsr && cel.st!=='DSR') || (!deveSerDsr && cel.st==='DSR')) alteracoes++;
+    }
+    if(!alteracoes) return;
+    if(alteracoes > DSR_SYNC_LIMITE_DIAS){ pendentes.push({nome:f.nome, alteracoes}); return; }
+    for(let d=0; d<NDIAS; d++){
+      const cel = grid[ei][d];
+      if(cel.lock) continue; // respeita ajuste manual já feito aqui
+      const deveSerDsr = cels[d].st === 'DSR';
+      if(deveSerDsr){
+        if(cel.st !== 'DSR'){ cel.st = 'DSR'; mudou = true; }
+      } else if(cel.st === 'DSR'){
+        // DSR "órfão": a regra provisória marcou, mas a referência (DSR
+        // Volante) não tem DSR neste dia pra esse colaborador — volta a ser sobreaviso.
+        cel.st = 'SOBREAVISO';
+        mudou = true;
+      }
+    }
+  });
+  return {mudou, pendentes};
+}
+/* Mostra um aviso (em vez de aplicar sozinho) quando a sincronização com o DSR Volante
+   encontrou divergência grande demais pra confiar na correção automática. */
+function avisarPendenciasSyncDsr(pendentes){
+  if(!pendentes || !pendentes.length) return;
+  const linhas = pendentes.map(p=>`• ${p.nome}: ${p.alteracoes} dias divergentes`).join('\n');
+  alert('A referência de DSR do Painel DSR Volante está muito diferente da escala gerada aqui para '+pendentes.length+' colaborador(es) — mais de '+DSR_SYNC_LIMITE_DIAS+' dias divergentes, sinal de que uma das duas referências está desatualizada. Por segurança, NÃO apliquei a correção automática para esses casos (o restante da escala foi sincronizado normalmente):\n\n'+linhas+'\n\nConfira o Painel DSR Volante pra esse(s) colaborador(es) e recalcule lá se for o caso, ou ajuste manualmente aqui.');
+}
+/* Versão local (mesma aba/navegador) — lê direto do localStorage, sem round-trip de rede,
+   chamada de dentro de resolverSobreaviso() a cada recálculo. */
+function aplicarDsrDoDsrVolante(){
+  try{
+    if(periodoAno==null) return {mudou:false, pendentes:[]};
+    const raw = localStorage.getItem(DSR_LS_KEY);
+    if(!raw) return {mudou:false, pendentes:[]};
+    return _aplicarDsrDeDsrStore(JSON.parse(raw), periodoKeyAtual());
+  }catch(e){ return {mudou:false, pendentes:[]}; }
+}
+/* Versão remota (entre dispositivos) — busca o arquivo do DSR Volante no GitHub; só
+   PUXA (nunca escreve de volta nesse arquivo, essa direção é somente leitura). Aplica
+   diretamente na grade em memória (sem passar por resolverSobreaviso de novo, pra não criar
+   um ciclo de reagendamento) e só re-renderiza/salva se algo realmente mudou. */
+function aplicarSomenteDsrDeDsrStore(dsrStore, key){
+  if(!dsrStore || !dsrStore.periodos || !dsrStore.periodos[key]) return {mudou:false, pendentes:[]};
+  const porNome = dsrStore.periodos[key].porNome;
+  if(!porNome) return {mudou:false, pendentes:[]};
+  const nomes = _nomesNoDsrStore(dsrStore);
+  let mudou = false;
+  const pendentes = [];
+  FUNCIONARIOS.forEach((f, ei)=>{
+    if(!f.ativo || !grid[ei]) return;
+    if(!nomes.has(f.nome.trim().toUpperCase())) return;
+    const cels = porNome[f.nome];
+    if(!cels || cels.length!==NDIAS) return;
+    let alteracoes = 0;
+    for(let d=0; d<NDIAS; d++){
+      if(cels[d].st !== 'DSR') continue;
+      const cel = grid[ei][d];
+      if(cel.st !== 'DSR' || cel.lock || cel.feriadoNome) alteracoes++;
+    }
+    if(!alteracoes) return;
+    if(alteracoes > DSR_SYNC_LIMITE_DIAS){ pendentes.push({nome:f.nome, alteracoes}); return; }
+    for(let d=0; d<NDIAS; d++){
+      if(cels[d].st !== 'DSR') continue;
+      const cel = grid[ei][d];
+      if(cel.st !== 'DSR' || cel.lock || cel.feriadoNome){
+        cel.st = 'DSR';
+        cel.lock = false;
+        cel.feriadoNome = '';
+        mudou = true;
+      }
+    }
+  });
+  return {mudou, pendentes};
+}
+function aplicarSomenteDsrDoDsrVolante(){
+  try{
+    if(periodoAno==null) return {mudou:false, pendentes:[]};
+    const raw = localStorage.getItem(DSR_LS_KEY);
+    if(!raw) return {mudou:false, pendentes:[]};
+    return aplicarSomenteDsrDeDsrStore(JSON.parse(raw), periodoKeyAtual());
+  }catch(e){ return {mudou:false, pendentes:[]}; }
+}
+let _dsrPullRemotoTimer = null;
+function agendarPullDsrRemoto(){
+  clearTimeout(_dsrPullRemotoTimer);
+  _dsrPullRemotoTimer = setTimeout(async ()=>{
+    if(periodoAno==null) return;
+    try{
+      const remoto = await ghFetchState(GH_SYNC_API_DSR);
+      const r = periodoComGradeLimpaManual()
+        ? aplicarSomenteDsrDeDsrStore(remoto, periodoKeyAtual())
+        : _aplicarDsrDeDsrStore(remoto, periodoKeyAtual());
+      avisarPendenciasSyncDsr(r.pendentes);
+      if(r.mudou){ renderAll(); renderListaColab(); lsSave(); }
+    }catch(e){ console.warn('Falha ao buscar DSR do DSR Volante remoto:', e); }
+  }, 1500);
+}
+/* Se o Painel DSR Volante já estiver aberto numa aba e o usuário mexer nele (recalcular,
+   travar um dia, trocar de período etc.), essa aba grava direto na chave de localStorage
+   'dsrVolante:v1' — mas se ESTA aba (Sobreaviso) já estava aberta antes disso, ela não
+   perceberia sozinha (localStorage não empurra mudança pra quem já carregou a página).
+   Escuta o evento nativo 'storage' (disparado pelo navegador nas OUTRAS abas da mesma
+   origem sempre que essa chave muda) e recalcula tudo — reaplica a referência de DSR
+   por cima do rodízio, sem precisar dar F5. Espelha o mesmo listener que o Painel DSR
+   Volante já tem pro sentido contrário (SOBREAVISO). */
+window.addEventListener('storage', function(e){
+  if(e.key !== DSR_LS_KEY || periodoAno==null) return;
+  if(periodoComGradeLimpaManual()) limparGradeMantendoApenasDsrs();
+  else resolverSobreaviso();
+  renderAll();
+  renderListaColab();
+  lsSave();
+});
+
+/* Ordena os ativos pela ÂNCORA pessoal de sobreaviso (data da 1ª marcação de cada um, manual ou
+   gerada) — quem tem âncora mais antiga entra primeiro no rodízio; quem ainda não tem nenhuma
+   marcação registrada entra por último, na ordem em que aparece na lista, até ganhar a própria
+   âncora na primeira vez que for escalado. */
+function ativosOrdenadosPorAncora(){
+  const ativos = [];
+  FUNCIONARIOS.forEach((f,ei)=>{ if(f.ativo) ativos.push(ei); });
+  const posOriginal = new Map(ativos.map((ei,i)=>[ei,i]));
+  /* Prioridade do desempate: quem NUNCA entrou de sobreaviso vem primeiro — senão, como
+     cargaHoras/qtdSemanas zeram a cada geração (não acumulam de um período pro outro), o
+     desempate por âncora ficava favorecendo sempre quem já tinha âncora registrada,
+     recriando o mesmo grupo mês após mês e nunca alcançando o resto da lista. Entre quem já
+     tem âncora, mantém o critério original (âncora mais antiga primeiro). */
+  return ativos.slice().sort((a,b)=>{
+    const a1 = FUNCIONARIOS[a].primeiraSobreaviso, b1 = FUNCIONARIOS[b].primeiraSobreaviso;
+    if(!a1 && !b1) return posOriginal.get(a) - posOriginal.get(b);
+    if(!a1 && b1) return -1;
+    if(a1 && !b1) return 1;
+    return a1.localeCompare(b1);
+  });
+}
+/* Registra a âncora de cada colaborador na primeira vez que aparecer com SOBREAVISO na grade
+   (do período atualmente carregado) — não sobrescreve uma âncora já registrada antes. */
+function registrarPrimeiraSobreaviso(){
+  FUNCIONARIOS.forEach((f,ei)=>{
+    if(f.primeiraSobreaviso || !grid[ei]) return;
+    for(let d=0; d<NDIAS; d++){
+      if(grid[ei][d].st==='SOBREAVISO'){ f.primeiraSobreaviso = DIAS[d].toISOString().slice(0,10); break; }
+    }
+  });
+}
+function colaboradorTemDsrFixoDomingo(ei){
+  const f = FUNCIONARIOS[ei] || {};
+  const alvo = _normalizarNomeGO(f.go);
+  return GO_DSR_FIXO_DOMINGO.some(go=>_normalizarNomeGO(go)===alvo);
+}
+/* Cache do localStorage do DSR Volante durante uma geração — evita reparsear o JSON a
+   cada dia x semana x colaborador (potencialmente centenas de leituras numa base grande).
+   Autoinvalida sozinho: se o conteúdo salvo mudar, a comparação da string bruta já não
+   bate e recarrega. */
+let _dsrVolanteCacheRaw = null, _dsrVolanteCacheStore = null;
+function _dsrVolanteStoreAtual(){
+  let raw;
+  try{ raw = localStorage.getItem(DSR_LS_KEY); }catch(e){ return null; }
+  if(raw === _dsrVolanteCacheRaw) return _dsrVolanteCacheStore;
+  _dsrVolanteCacheRaw = raw;
+  try{ _dsrVolanteCacheStore = raw ? JSON.parse(raw) : null; }
+  catch(e){ _dsrVolanteCacheStore = null; }
+  return _dsrVolanteCacheStore;
+}
+/* Se o colaborador já tem uma escala registrada no Painel DSR Volante pra este período,
+   devolve o array de células dele (mesmo índice de dia que DIAS/grid) — senão, null. Usada
+   na hora de GERAR (não só depois, como correção): se já existe referência, o rodízio
+   automático nasce respeitando o dia de descanso de lá, em vez de "chutar" um dia pelo
+   maior impacto de redução de horas e precisar corrigir depois. */
+function diasDsrVolantePara(nome, key){
+  const store = _dsrVolanteStoreAtual();
+  if(!store || !store.periodos || !store.periodos[key]) return null;
+  if(!_nomesNoDsrStore(store).has(String(nome||'').trim().toUpperCase())) return null;
+  const porNome = store.periodos[key].porNome;
+  if(!porNome) return null;
+  const cels = porNome[nome];
+  if(!cels || cels.length!==NDIAS) return null;
+  return cels;
+}
+function statusSobreavisoPlanejadoSemana(ei, di, idxs){
+  if(colaboradorTemDsrFixoDomingo(ei)){
+    if(DIAS[di].getDay()===0) return 'DSR';
+    return minutosSobreavisoConfigurado(DIAS[di], ei)>0 ? 'SOBREAVISO' : 'LIVRE';
+  }
+  const f = FUNCIONARIOS[ei];
+  const refDsr = f ? diasDsrVolantePara(f.nome, periodoKeyAtual()) : null;
+  if(refDsr){
+    if(refDsr[di] && refDsr[di].st === 'DSR') return 'DSR';
+    return minutosSobreavisoConfigurado(DIAS[di], ei)>0 ? 'SOBREAVISO' : 'LIVRE';
+  }
+  return statusSobreavisoAjustadoSemana(ei, di, null, idxs);
+}
+function horasSobreavisoPlanejadasSemana(ei, idxs){
+  return idxs.reduce((total,idx)=>{
+    const st = statusSobreavisoPlanejadoSemana(ei, idx, idxs);
+    return total + horasSobreavisoDia({st, lock:false, feriadoNome:''}, DIAS[idx], ei);
+  }, 0);
+}
+function indisponivelParaSobreavisoSemana(ei, idxs){
+  const f = FUNCIONARIOS[ei];
+  if(!f) return true;
+  return idxs.some(idx=>statusSobreavisoPlanejadoSemana(ei, idx, idxs)==='SOBREAVISO' && estaDeFerias(f, DIAS[idx]));
+}
+function semanasDoPeriodoSobreaviso(){
+  const map = new Map();
+  DIAS.forEach((dia, idx)=>{
+    const key = segundaFeiraDe(dia).toISOString().slice(0,10);
+    if(!map.has(key)) map.set(key, []);
+    map.get(key).push(idx);
+  });
+  return [...map.entries()].map(([key,idxs])=>({key, idxs}));
+}
+function contextoAncoragemAutomatica(){
+  const porTecnico = new Map();
+  const oficiaisAncorados = new Set();
+  mapearAncoragensOficialTecnico().forEach(a=>{
+    const of = FUNCIONARIOS[a.eiOf], tec = FUNCIONARIOS[a.eiTec];
+    if(!of || !tec || !of.ativo || !tec.ativo) return;
+    if(!porTecnico.has(a.eiTec)) porTecnico.set(a.eiTec, []);
+    porTecnico.get(a.eiTec).push(a.eiOf);
+    oficiaisAncorados.add(a.eiOf);
+  });
+  return {porTecnico, oficiaisAncorados};
+}
+function pesoCoberturaAutomatica(ei, ctx){
+  return 1 + ((ctx.porTecnico && ctx.porTecnico.get(ei)) || []).length;
+}
+function localidadeBaseSobreaviso(loc){
+  const normalizada = localidadeNormalizada(loc);
+  return String(normalizada||'')
+    .replace(/\s*[-/]\s*[A-Z]{2}\s*$/i,'')
+    .replace(/\s*\([A-Z]{2}\)\s*$/i,'')
+    .replace(/\s+/g,' ')
+    .trim();
+}
+function areaKeySobreaviso(f){
+  if(!f) return '';
+  const loc = nomeKey(localidadeBaseSobreaviso(f.localidade || ''));
+  return loc ? 'LOC|'+loc : '';
+}
+function areaLabelSobreaviso(key){
+  const refs = FUNCIONARIOS.filter(f=>f && areaKeySobreaviso(f)===key);
+  if(refs.length){
+    const loc = localidadeBaseSobreaviso(refs[0].localidade) || refs[0].localidade || 'Sem localidade';
+    const ufs = [...new Set(refs.map(f=>String(f.uf||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
+    return loc + (ufs.length ? '/' + ufs.join(',') : '');
+  }
+  return key || 'sem localidade';
+}
+function areaKeysSolicitacaoManual(eis){
+  const keys = new Set();
+  (eis||[]).forEach(ei=>{
+    const key = areaKeySobreaviso(FUNCIONARIOS[ei]);
+    if(key) keys.add(key);
+  });
+  return [...keys];
+}
+function colaboradorNaArea(ei, key){
+  return areaKeySobreaviso(FUNCIONARIOS[ei])===key;
+}
+function candidatoAtendeArea(ei, key, ctx){
+  if(ctx.oficiaisAncorados.has(ei)) return false;
+  if(colaboradorNaArea(ei, key)) return true;
+  return ((ctx.porTecnico.get(ei)||[]).some(eiOf=>colaboradorNaArea(eiOf, key)));
+}
+function pesoCoberturaArea(ei, key, ctx){
+  let peso = colaboradorNaArea(ei, key) ? 1 : 0;
+  (ctx.porTecnico.get(ei)||[]).forEach(eiOf=>{ if(colaboradorNaArea(eiOf, key)) peso++; });
+  return peso;
+}
+function selecionarGrupoSemanaOtimizadoArea(candidatos, idxs, alvoCobertura, cargaHoras, qtdSemanas, semanaAnterior, ordem, ctx, key){
+  const itens = candidatos.map(ei=>({
+    ei,
+    peso: pesoCoberturaArea(ei, key, ctx),
+    horasSemana: horasSobreavisoPlanejadasSemana(ei, idxs),
+    indisponivel: indisponivelParaSobreavisoSemana(ei, idxs),
+    anterior: semanaAnterior.has(ei)
+  })).filter(i=>i.peso>0);
+  const escolhidos = [];
+  const escolhidosSet = new Set();
+  let cobertura = 0;
+  const ordenar = (a,b)=>{
+    const overA = Math.max(0, cobertura+a.peso-alvoCobertura);
+    const overB = Math.max(0, cobertura+b.peso-alvoCobertura);
+    if(overA!==overB) return overA-overB;
+    if(a.indisponivel!==b.indisponivel) return a.indisponivel ? 1 : -1;
+    if(a.anterior!==b.anterior) return a.anterior ? 1 : -1;
+    const projA = (cargaHoras.get(a.ei)||0) + a.horasSemana;
+    const projB = (cargaHoras.get(b.ei)||0) + b.horasSemana;
+    if(projA!==projB) return projA-projB;
+    const semA = qtdSemanas.get(a.ei)||0, semB = qtdSemanas.get(b.ei)||0;
+    if(semA!==semB) return semA-semB;
+    if(a.horasSemana!==b.horasSemana) return a.horasSemana-b.horasSemana;
+    return (ordem.get(a.ei)||0) - (ordem.get(b.ei)||0);
+  };
+  while(cobertura < alvoCobertura && escolhidos.length < itens.length){
+    const restantes = itens.filter(i=>!escolhidosSet.has(i.ei));
+    if(!restantes.length) break;
+    const viaveis = restantes.filter(i=>cobertura+i.peso<=alvoCobertura);
+    const base = (viaveis.length ? viaveis : restantes).sort(ordenar);
+    const escolhido = base[0];
+    escolhidos.push(escolhido);
+    escolhidosSet.add(escolhido.ei);
+    cobertura += escolhido.peso;
+  }
+  return new Set(escolhidos.map(i=>i.ei));
+}
+function consecutivosAntesDia(ei, idx){
+  let n = 0;
+  for(let d=idx-1; d>=0; d--){
+    if(grid[ei] && grid[ei][d] && grid[ei][d].st==='SOBREAVISO') n++;
+    else break;
+  }
+  return n;
+}
+function podeReceberSobreavisoDia(ei, idx){
+  const f = FUNCIONARIOS[ei];
+  if(!f || !f.ativo || !grid[ei]) return false;
+  if(estaDeFerias(f, DIAS[idx])) return false;
+  if(colaboradorTemDsrFixoDomingo(ei) && DIAS[idx].getDay()===0) return false;
+  const cel = grid[ei][idx];
+  if(cel && cel.lock && cel.st!=='SOBREAVISO') return false;
+  return consecutivosAntesDia(ei, idx) < 6;
+}
+function selecionarDiaOtimizadoArea(candidatos, idx, alvoCobertura, cargaHoras, qtdDias, diaAnterior, ordem, ctx, key){
+  const itens = candidatos.map(ei=>({
+    ei,
+    peso: pesoCoberturaArea(ei, key, ctx),
+    pode: podeReceberSobreavisoDia(ei, idx),
+    anterior: diaAnterior.has(ei),
+    horasDia: horasSobreavisoDia({st:'SOBREAVISO', lock:false, feriadoNome:''}, DIAS[idx], ei)
+  })).filter(i=>i.peso>0 && i.pode);
+  const escolhidos = [];
+  const escolhidosSet = new Set();
+  let cobertura = 0;
+  const ordenar = (a,b)=>{
+    const overA = Math.max(0, cobertura+a.peso-alvoCobertura);
+    const overB = Math.max(0, cobertura+b.peso-alvoCobertura);
+    if(overA!==overB) return overA-overB;
+    if(a.anterior!==b.anterior) return a.anterior ? 1 : -1;
+    const projA = (cargaHoras.get(a.ei)||0) + a.horasDia;
+    const projB = (cargaHoras.get(b.ei)||0) + b.horasDia;
+    if(projA!==projB) return projA-projB;
+    const diasA = qtdDias.get(a.ei)||0, diasB = qtdDias.get(b.ei)||0;
+    if(diasA!==diasB) return diasA-diasB;
+    return (ordem.get(a.ei)||0) - (ordem.get(b.ei)||0);
+  };
+  while(cobertura < alvoCobertura && escolhidos.length < itens.length){
+    const restantes = itens.filter(i=>!escolhidosSet.has(i.ei));
+    if(!restantes.length) break;
+    const viaveis = restantes.filter(i=>cobertura+i.peso<=alvoCobertura);
+    const base = (viaveis.length ? viaveis : restantes).sort(ordenar);
+    const escolhido = base[0];
+    escolhidos.push(escolhido);
+    escolhidosSet.add(escolhido.ei);
+    cobertura += escolhido.peso;
+  }
+  return new Set(escolhidos.map(i=>i.ei));
+}
+function selecionarGrupoSemanaOtimizado(candidatos, idxs, alvoCobertura, cargaHoras, qtdSemanas, semanaAnterior, ordem, ctx){
+  const itens = candidatos.map(ei=>({
+    ei,
+    peso: pesoCoberturaAutomatica(ei, ctx),
+    horasSemana: horasSobreavisoPlanejadasSemana(ei, idxs),
+    indisponivel: indisponivelParaSobreavisoSemana(ei, idxs),
+    anterior: semanaAnterior.has(ei)
+  })).filter(i=>i.peso>0);
+  const escolhidos = [];
+  const escolhidosSet = new Set();
+  let cobertura = 0;
+  const ordenar = (a,b)=>{
+    const overA = Math.max(0, cobertura+a.peso-alvoCobertura);
+    const overB = Math.max(0, cobertura+b.peso-alvoCobertura);
+    if(overA!==overB) return overA-overB;
+    if(a.indisponivel!==b.indisponivel) return a.indisponivel ? 1 : -1;
+    if(a.anterior!==b.anterior) return a.anterior ? 1 : -1;
+    const projA = (cargaHoras.get(a.ei)||0) + a.horasSemana;
+    const projB = (cargaHoras.get(b.ei)||0) + b.horasSemana;
+    if(projA!==projB) return projA-projB;
+    const semA = qtdSemanas.get(a.ei)||0, semB = qtdSemanas.get(b.ei)||0;
+    if(semA!==semB) return semA-semB;
+    if(a.horasSemana!==b.horasSemana) return a.horasSemana-b.horasSemana;
+    return (ordem.get(a.ei)||0) - (ordem.get(b.ei)||0);
+  };
+  while(cobertura < alvoCobertura && escolhidos.length < itens.length){
+    const restantes = itens.filter(i=>!escolhidosSet.has(i.ei));
+    if(!restantes.length) break;
+    const viaveis = restantes.filter(i=>cobertura+i.peso<=alvoCobertura);
+    const base = (viaveis.length ? viaveis : restantes).sort(ordenar);
+    const escolhido = base[0];
+    escolhidos.push(escolhido);
+    escolhidosSet.add(escolhido.ei);
+    cobertura += escolhido.peso;
+  }
+  return new Set(escolhidos.map(i=>i.ei));
+}
+/* Rodízio semanal (grupos de N colaboradores por semana + DSR ajustado para reduzir horas de
+   sobreaviso configurada) — só roda quando explicitamente pedido pelo
+   botão "⚙ Gerar escala automática" (gerarEscala), NUNCA automaticamente ao incluir
+   colaborador ou importar base: a escala deve nascer em branco (LIVRE) e só ganhar
+   SOBREAVISO/DSR por ajuste manual (clique na célula) a menos que o gestor peça geração
+   automática explicitamente. */
+/* ================= ÂNCORA INDIVIDUAL DE DATA INICIAL (por colaborador) ================= */
+/* Ação manual (👥 Gerenciar colaboradores → 📅 Início): o gestor define a data em que o
+   colaborador começa o sobreaviso. A partir dali, a semana alterna sim/não (ciclo de 2
+   semanas, sempre a partir da segunda-feira da semana da data informada), usando a paridade
+   absoluta de semana já usada no rodízio geral (semanaAbsoluta/EPOCH_SEGUNDA), então funciona
+   igual em qualquer período/mês sem precisar reconfigurar. Dentro de cada semana "ligada", o
+   dia de descanso continua seguindo as mesmas regras de sempre (DSR Volante, DSR fixo por
+   G.O., ou o heurístico de maior redução de horas) via statusSobreavisoPlanejadoSemana. Fica
+   de fora do pool do rodízio automático — não compete por semana com os demais — e tem
+   prioridade sobre ele, igual à ancoragem Oficial→Técnico (que, se o Oficial tiver essa data
+   definida, replica automaticamente pro Técnico vinculado). */
+function semanaAbsolutaAncoraIndividual(f){
+  if(!f || !f.dataInicialSobreaviso) return null;
+  const d = new Date(f.dataInicialSobreaviso+'T00:00:00');
+  if(isNaN(d.getTime())) return null;
+  return semanaAbsoluta(segundaFeiraDe(d));
+}
+function colaboradorSegueAncoraDataInicial(ei){
+  return semanaAbsolutaAncoraIndividual(FUNCIONARIOS[ei])!=null;
+}
+function semanaEhSobreavisoPorAncoraIndividual(f, segFeira){
+  const base = semanaAbsolutaAncoraIndividual(f);
+  if(base==null) return false;
+  const abs = semanaAbsoluta(segFeira);
+  if(abs < base) return false; // não gera antes da data inicial
+  return (abs - base) % 2 === 0;
+}
+function aplicarAncoragemDataInicialIndividual(apenasEis){
+  let mudou = false;
+  const semanas = semanasDoPeriodoSobreaviso();
+  FUNCIONARIOS.forEach((f, ei)=>{
+    if(!f.ativo || !grid[ei] || !colaboradorSegueAncoraDataInicial(ei)) return;
+    if(apenasEis && !apenasEis.has(ei)) return;
+    semanas.forEach(({idxs})=>{
+      const seg = segundaFeiraDe(DIAS[idxs[0]]);
+      const ligada = semanaEhSobreavisoPorAncoraIndividual(f, seg);
+      idxs.forEach(idx=>{
+        const cel = grid[ei][idx];
+        if(!cel || cel.lock) return;
+        const novo = ligada ? statusSobreavisoPlanejadoSemana(ei, idx, idxs) : 'LIVRE';
+        if(cel.st !== novo){ cel.st = novo; mudou = true; }
+      });
+    });
+  });
+  return mudou;
+}
+function aplicarRodizioAutomatico(){
+  const ativos = ativosOrdenadosPorAncora();
+  if(!ativos.length) return;
+  aplicarAncoragemDataInicialIndividual();
+  const ctx = contextoAncoragemAutomatica();
+  const candidatos = ativos.filter(ei=>!ctx.oficiaisAncorados.has(ei) && !colaboradorSegueAncoraDataInicial(ei));
+  const ordem = new Map(ativos.map((ei,i)=>[ei,i]));
+  const cargaHoras = new Map(ativos.map(ei=>[ei,0]));
+  const qtdSemanas = new Map(ativos.map(ei=>[ei,0]));
+  let semanaAnterior = new Set();
+  const semanas = semanasDoPeriodoSobreaviso();
+  const escolhidosPorSemana = [];
+  semanas.forEach(({idxs})=>{
+    const assigned = selecionarGrupoSemanaOtimizado(candidatos, idxs, cfgN(), cargaHoras, qtdSemanas, semanaAnterior, ordem, ctx);
+    escolhidosPorSemana.push(assigned);
+    ativos.forEach(ei=>{
+      idxs.forEach(idx=>{
+        const cel = grid[ei] && grid[ei][idx];
+        if(!cel || cel.lock) return;
+        if(!assigned.has(ei)){ cel.st = 'LIVRE'; return; }
+        cel.st = statusSobreavisoPlanejadoSemana(ei, idx, idxs);
+      });
+    });
+    assigned.forEach(ei=>{
+      cargaHoras.set(ei, (cargaHoras.get(ei)||0) + horasSobreavisoPlanejadasSemana(ei, idxs));
+      qtdSemanas.set(ei, (qtdSemanas.get(ei)||0) + 1);
+    });
+    semanaAnterior = assigned;
+  });
+  /* 2ª passada — garante 100% dos colaboradores cobertos dentro do PRÓPRIO período gerado
+     (não só ao longo de vários meses, como o desempate por âncora já garantia). Se
+     "Simultâneos/dia" × nº de semanas do período for menor que o total de candidatos, a
+     passada acima sozinha deixa gente de fora até o próximo mês — aqui, cada candidato que
+     não entrou em NENHUMA semana ganha uma semana extra, escolhida entre as semanas em que
+     ele não está de férias, alternando (round-robin) qual semana recebe cada um, pra não
+     empilhar todo mundo na mesma semana. Pode ultrapassar o "Simultâneos/dia" configurado
+     nessas semanas específicas — é o mínimo necessário pra ninguém ficar sem escala. Quem
+     está de férias o período inteiro continua de fora (não tem como escalar). */
+  if(semanas.length){
+    const semNenhumaSemana = candidatos.filter(ei=>(qtdSemanas.get(ei)||0)===0);
+    let cursor = 0;
+    semNenhumaSemana.forEach(ei=>{
+      let escolhida = -1;
+      for(let t=0; t<semanas.length; t++){
+        const i = (cursor+t)%semanas.length;
+        if(!indisponivelParaSobreavisoSemana(ei, semanas[i].idxs)){ escolhida = i; break; }
+      }
+      if(escolhida===-1) return; // de férias o período inteiro — não dá pra escalar
+      const {idxs} = semanas[escolhida];
+      escolhidosPorSemana[escolhida].add(ei);
+      idxs.forEach(idx=>{
+        const cel = grid[ei] && grid[ei][idx];
+        if(!cel || cel.lock) return;
+        cel.st = statusSobreavisoPlanejadoSemana(ei, idx, idxs);
+      });
+      cargaHoras.set(ei, (cargaHoras.get(ei)||0) + horasSobreavisoPlanejadasSemana(ei, idxs));
+      qtdSemanas.set(ei, 1);
+      cursor = (escolhida+1)%semanas.length;
+    });
+  }
+  garantirCoberturaPorCidadeDomingo(ativos, cargaHoras);
+}
+/* Conta quantos dias CONSECUTIVOS de sobreaviso terminam logo antes do dia d (sem contar o
+   próprio d) — usada pra não deixar a garantia de domingo (abaixo) criar um 7º dia seguido,
+   que a regra de 6 dias consecutivos (limitarSeteDiasConsecutivos, em resolverSobreaviso)
+   ia desfazer de qualquer jeito depois, derrubando a cobertura que acabamos de garantir. */
+function _diasConsecutivosAntesDe(ei, d){
+  let consec = 0;
+  for(let k=d-1; k>=0; k--){
+    if(grid[ei][k] && grid[ei][k].st==='SOBREAVISO') consec++; else break;
+  }
+  return consec;
+}
+/* 3ª passada — garante que TODO domingo do período tenha pelo menos 1 colaborador de
+   sobreaviso em cada Cidade (Localidade) que tenha alguém ativo cadastrado. As duas passadas
+   acima já cobrem a maior parte dos domingos naturalmente (quase todo mundo já tem alguma
+   semana); esta só fecha os buracos que sobrarem por cidade. É uma GARANTIA — pode
+   ultrapassar o "Simultâneos/dia" configurado só nos domingos que precisarem, e só nas
+   cidades sem ninguém de sobreaviso naquele dia. Nunca mexe em célula travada (🔒) e nunca
+   escolhe alguém que já completou 6 dias seguidos — evita brigar com a regra dos 7 dias.
+   Se ninguém DA PRÓPRIA CIDADE estiver disponível, cai pra EQUIPE RESERVA (colaboradores
+   marcados com 🛟 "Equipe reserva" no cadastro, de qualquer cidade) — sempre escolhendo quem
+   tem menor carga acumulada entre os disponíveis, o que naturalmente evita repetir sempre a
+   mesma pessoa da reserva quando há mais de uma opção. Só se NEM a própria cidade NEM a
+   reserva tiverem alguém disponível é que a cobertura fica de fora mesmo — não tem solução
+   sem violar outra regra. */
+function garantirCoberturaPorCidadeDomingo(ativos, cargaHoras){
+  const porCidade = new Map();
+  ativos.forEach(ei=>{
+    const key = areaKeySobreaviso(FUNCIONARIOS[ei]);
+    if(!key) return;
+    if(!porCidade.has(key)) porCidade.set(key, []);
+    porCidade.get(key).push(ei);
+  });
+  if(!porCidade.size) return;
+  const reservas = ativos.filter(ei=>FUNCIONARIOS[ei] && FUNCIONARIOS[ei].reserva);
+  const disponivelNoDia = (ei, d)=>{
+    const cel = grid[ei] && grid[ei][d];
+    if(!cel || cel.lock) return false;
+    if(estaDeFerias(FUNCIONARIOS[ei], DIAS[d])) return false;
+    if(_diasConsecutivosAntesDe(ei, d)>=6) return false;
+    return true;
+  };
+  for(let d=0; d<NDIAS; d++){
+    if(DIAS[d].getDay()!==0) continue; // só domingo
+    porCidade.forEach(membros=>{
+      const jaTemAlguem = membros.some(ei=>grid[ei] && grid[ei][d] && grid[ei][d].st==='SOBREAVISO');
+      if(jaTemAlguem) return;
+      let disponiveis = membros.filter(ei=>disponivelNoDia(ei, d));
+      if(!disponiveis.length){
+        disponiveis = reservas.filter(ei=>!membros.includes(ei) && disponivelNoDia(ei, d));
+      }
+      if(!disponiveis.length) return;
+      disponiveis.sort((a,b)=>(cargaHoras.get(a)||0)-(cargaHoras.get(b)||0));
+      const ei = disponiveis[0];
+      grid[ei][d].st = 'SOBREAVISO';
+      const horas = horasSobreavisoDia({st:'SOBREAVISO', lock:false, feriadoNome:grid[ei][d].feriadoNome||''}, DIAS[d], ei);
+      cargaHoras.set(ei, (cargaHoras.get(ei)||0) + horas);
+    });
+  }
+}
+function aplicarSobreavisoManualOtimizadoArea(key, idxs, ctx){
+  const ativos = ativosOrdenadosPorAncora();
+  const candidatos = ativos.filter(ei=>candidatoAtendeArea(ei, key, ctx));
+  if(!candidatos.length) return false;
+  const ordem = new Map(ativos.map((ei,i)=>[ei,i]));
+  const cargaHoras = new Map(ativos.map(ei=>[ei, calcularHorasSobreaviso(ei)]));
+  const qtdDias = new Map(ativos.map(ei=>[ei, 0]));
+  const areaMembros = ativos.filter(ei=>colaboradorNaArea(ei, key));
+  const afetados = new Set([...candidatos, ...areaMembros]);
+  let mudou = false;
+  let diaAnterior = new Set();
+  idxs.forEach(idx=>{
+    const assigned = selecionarDiaOtimizadoArea(candidatos, idx, cfgN(), cargaHoras, qtdDias, diaAnterior, ordem, ctx, key);
+    afetados.forEach(ei=>{
+      const cel = grid[ei] && grid[ei][idx];
+      if(!cel || cel.lock) return;
+      const novo = assigned.has(ei) ? 'SOBREAVISO' : 'LIVRE';
+      const lockNovo = assigned.has(ei);
+      if(cel.st!==novo || cel.lock!==lockNovo){
+        cel.st = novo;
+        cel.lock = lockNovo;
+        mudou = true;
+      }
+    });
+    assigned.forEach(ei=>{
+      const horas = horasSobreavisoDia({st:'SOBREAVISO', lock:false, feriadoNome:''}, DIAS[idx], ei);
+      cargaHoras.set(ei, (cargaHoras.get(ei)||0) + horas);
+      qtdDias.set(ei, (qtdDias.get(ei)||0) + 1);
+    });
+    diaAnterior = assigned;
+  });
+  return mudou;
+}
+function auditarCoberturaSolicitacaoManual(keys, idxs){
+  const problemas = [];
+  keys.forEach(key=>{
+    const membros = FUNCIONARIOS.map((_,ei)=>ei).filter(ei=>FUNCIONARIOS[ei].ativo && colaboradorNaArea(ei, key));
+    if(!membros.length) return;
+    const alvo = Math.min(cfgN(), membros.length);
+    idxs.forEach(idx=>{
+      const cobertos = membros.filter(ei=>grid[ei] && grid[ei][idx] && grid[ei][idx].st==='SOBREAVISO').length;
+      if(cobertos < alvo){
+        problemas.push(`${areaLabelSobreaviso(key)} em ${fmt(DIAS[idx])}: ${cobertos}/${alvo}`);
+      }
+    });
+  });
+  return problemas;
+}
+function aplicarSobreavisoManualOtimizado(eis, di){
+  const keys = areaKeysSolicitacaoManual(eis);
+  if(!keys.length) return false;
+  const idxs = indicesSemanaSobreavisoAPartir(di);
+  if(!idxs.length) return false;
+  const ctx = contextoAncoragemAutomatica();
+  let mudou = false;
+  keys.forEach(key=>{ mudou = aplicarSobreavisoManualOtimizadoArea(key, idxs, ctx) || mudou; });
+  resolverSobreaviso();
+  const problemas = auditarCoberturaSolicitacaoManual(keys, idxs);
+  if(problemas.length){
+    alert('Solicitação manual otimizada por Localidade aplicada, mas ainda há área descoberta ou abaixo do simultâneo configurado:\\n\\n' + problemas.slice(0,8).join('\\n') + (problemas.length>8?'\\n...':''));
+  }
+  return mudou;
+}
+/* Ancoragem manual Oficial -> Técnico: o gestor escolhe no cadastro de cada Oficial qual
+   Técnico ele acompanha (o campo continua no cadastro do Oficial). A partir daí é o OFICIAL
+   quem herda a escala do Técnico referência no período carregado — o Técnico participa do
+   rodízio automático normalmente, e o Oficial ancorado só espelha o que foi gerado/ajustado
+   pra esse Técnico; para alterar o Técnico ancorado, edite o cadastro do Oficial. */
+function mapearAncoragensOficialTecnico(){
+  const tecnicosPorNome = new Map();
+  FUNCIONARIOS.forEach((f,ei)=>{
+    if(!f || f.tipo==='Oficial') return;
+    tecnicosPorNome.set(nomeKey(f.nome), ei);
+  });
+  const ancoragens = [];
+  FUNCIONARIOS.forEach((f,eiOf)=>{
+    if(!f || f.tipo!=='Oficial' || !f.tecnicoVinculado) return;
+    const eiTec = tecnicosPorNome.get(nomeKey(f.tecnicoVinculado));
+    if(eiTec==null || eiTec===eiOf) return;
+    ancoragens.push({eiOf, eiTec, oficial:f.nome, tecnico:FUNCIONARIOS[eiTec].nome});
+  });
+  return ancoragens;
+}
+function oficiaisAncoradosAoTecnico(eiTec, somenteAtivos){
+  return mapearAncoragensOficialTecnico().filter(a=>{
+    if(a.eiTec!==eiTec) return false;
+    if(!somenteAtivos) return true;
+    const of = FUNCIONARIOS[a.eiOf], tec = FUNCIONARIOS[a.eiTec];
+    return of && tec && of.ativo && tec.ativo;
+  });
+}
+function descricaoAncoragemColab(ei){
+  const f = FUNCIONARIOS[ei];
+  if(!f) return '';
+  if(f.tipo==='Oficial' && f.tecnicoVinculado) return '🔗 Segue Técnico: '+f.tecnicoVinculado;
+  const oficiais = oficiaisAncoradosAoTecnico(ei, false).map(a=>a.oficial);
+  if(oficiais.length) return '🔗 Referência p/ Oficial: '+oficiais.join(', ');
+  return '';
+}
+/* Farol vermelho: sinaliza todo Oficial ativo que ainda não tem Técnico ancorado (campo
+   "Ancorar ao técnico" vazio) — usado na lista de Gerenciar colaboradores e na grade
+   principal, pra chamar atenção do gestor sem precisar abrir cada cadastro. */
+function oficialSemTecnico(ei){
+  const f = FUNCIONARIOS[ei];
+  return !!(f && f.tipo==='Oficial' && !f.tecnicoVinculado);
+}
+function faroVermelhoOficialSemTecnico(ei){
+  return oficialSemTecnico(ei) ? '<span class="farol-vermelho" title="Oficial sem Técnico vinculado — cadastre em Gerenciar colaboradores">🔴</span>' : '';
+}
+function alvosReaisAjusteManual(eis){
+  const vistos = new Set();
+  const alvos = [];
+  (eis||[]).forEach(ei=>{
+    const f = FUNCIONARIOS[ei];
+    if(!f) return;
+    let idx = ei;
+    if(f.tipo==='Oficial' && f.tecnicoVinculado){
+      const anc = mapearAncoragensOficialTecnico().find(a=>a.eiOf===ei);
+      if(anc) idx = anc.eiTec;
+    }
+    if(vistos.has(idx)) return;
+    vistos.add(idx);
+    alvos.push(idx);
+  });
+  return alvos;
+}
+function aplicarAncoragemOficialTecnico(apenasEis){
+  let mudou = false;
+  mapearAncoragensOficialTecnico().forEach(a=>{
+    if(apenasEis && !apenasEis.has(a.eiOf) && !apenasEis.has(a.eiTec)) return;
+    const oficial = FUNCIONARIOS[a.eiOf], tecnico = FUNCIONARIOS[a.eiTec];
+    if(!oficial || !tecnico || !oficial.ativo || !tecnico.ativo || !grid[a.eiOf] || !grid[a.eiTec]) return;
+    for(let d=0; d<NDIAS; d++){
+      const origem = clonarCelulaEscala(grid[a.eiTec][d]);
+      const destino = grid[a.eiOf][d] || {};
+      if(destino.st!==origem.st || !!destino.lock!==origem.lock || (destino.feriadoNome||'')!==origem.feriadoNome){
+        grid[a.eiOf][d] = origem;
+        mudou = true;
+      }
+    }
+  });
+  return mudou;
+}
+/* Reaplica tudo que DEPENDE do que já está na grade — não importa se veio do rodízio
+   automático (aplicarRodizioAutomatico, só chamada por gerarEscala) ou de ajustes manuais
+   célula a célula: referência de DSR do Painel DSR Volante, feriados, férias cadastradas,
+   âncora pessoal de sobreaviso e sincronização (local e remota) com o DSR Volante. Roda
+   depois de QUALQUER alteração (incluir/remover colaborador, importar base, marcar férias
+   etc.) — nunca inventa SOBREAVISO/DSR do zero, só ajusta o que a grade já tem. */
+/* Regra fixa de negócio: colaboradores na hierarquia de um G.O. específico sempre descansam
+   no domingo (DSR fixo), independente do rodízio, DSR Volante, ancoragem ou ajuste manual.
+   Ausências reais (férias, atestado, INSS etc.) são preservadas. Comparação por G.O. ignora
+   acento/caixa/espaço (evita depender de digitação idêntica na planilha ou no cadastro manual). */
+const GO_DSR_FIXO_DOMINGO = ['Ivandro Pessoa da Nobrega Alencar'];
+const STATUS_AUSENCIA_DSR_FIXO = new Set(['FERIAS','ATESTADO','AFASTADO','INSS','FALTA']);
+function _normalizarNomeGO(s){
+  return String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s+/g,' ').trim().toUpperCase();
+}
+function aplicarDsrFixoDomingo(apenasEis){
+  const alvos = new Set(GO_DSR_FIXO_DOMINGO.map(_normalizarNomeGO));
+  if(!alvos.size) return false;
+  let mudou = false;
+  FUNCIONARIOS.forEach((f, ei)=>{
+    if(!f.ativo || !grid[ei]) return;
+    if(apenasEis && !apenasEis.has(ei)) return;
+    if(!alvos.has(_normalizarNomeGO(f.go))) return;
+    for(let d=0; d<NDIAS; d++){
+      const cel = grid[ei][d];
+      if(STATUS_AUSENCIA_DSR_FIXO.has(cel.st)) continue;
+      const domingo = DIAS[d].getDay()===0;
+      if(domingo){
+        if(cel.st !== 'DSR' || cel.lock){
+          cel.st = 'DSR';
+          cel.lock = false;
+          mudou = true;
+        }
+      } else if(cel.st === 'DSR'){
+        // DSR fora do domingo pra quem tem DSR fixo aos domingos volta ao status de trabalho.
+        cel.st = minutosSobreavisoConfigurado(DIAS[d], ei)>0 ? 'SOBREAVISO' : 'LIVRE';
+        cel.lock = false;
+        mudou = true;
+      }
+    }
+  });
+  return mudou;
+}
+/* Regra de negócio: nenhum colaborador ativo ultrapassa 6 dias TRABALHADOS seguidos em
+   sobreaviso — o 7º dia consecutivo tem que ser descanso (mesmo limite que a auditoria já
+   cobrava, agora GARANTIDO na própria grade, não só apontado depois). Roda por último em
+   resolverSobreaviso(), depois de toda a geração automática, DSR Volante, feriados,
+   ancoragem e férias — pra contar a sequência já no estado final. Varre o período inteiro
+   (não só semana a semana) porque o estouro pode acontecer na fronteira entre duas semanas
+   (ex.: alguém escalado na semana N com folga no início dela e, sem querer, também
+   escalado logo na semana N+1). Nunca sobrescreve um dia travado manualmente (🔒) — se a
+   violação vier de um ajuste manual, a auditoria continua avisando, mas o motor automático
+   não desfaz a escolha do gestor sozinho. */
+/* Reaplica a garantia de cobertura por Cidade aos domingos (garantirCoberturaPorCidadeDomingo,
+   com fallback de Equipe reserva) usando a carga de horas REAL da grade atual — não só quando
+   o gestor clica em "Gerar escala automática", mas em TODO recálculo (resolverSobreaviso). Sem
+   isso, qualquer edição posterior à geração (marcar férias, ajustar uma célula, sincronizar com
+   o DSR Volante etc.) que tirasse a única pessoa que cobria um domingo deixava aquele domingo
+   descoberto pra sempre, porque nada reavaliava a garantia depois — só uma nova geração
+   completa (que apaga os ajustes manuais) resolvia. */
+function garantirCoberturaPorCidadeDomingoAtual(){
+  const ativos = FUNCIONARIOS.map((f,ei)=>ei).filter(ei=>FUNCIONARIOS[ei].ativo && grid[ei]);
+  if(!ativos.length) return;
+  const cargaHoras = new Map(ativos.map(ei=>[ei, calcularHorasSobreaviso(ei)]));
+  garantirCoberturaPorCidadeDomingo(ativos, cargaHoras);
+}
+/* Regra fixa: quem estiver de SOBREAVISO num domingo OU num feriado (nacional/estadual/
+   municipal) precisa ter folga (qualquer status que não seja SOBREAVISO) no dia imediatamente
+   ANTES ou DEPOIS daquele dia — sempre, independente de quantos dias seguidos a pessoa já
+   acumulou (não é só uma consequência do limite de 6 dias em limitarSeteDiasConsecutivos, que
+   só age quando o 7º dia é alcançado). Se nenhum dos dois vizinhos já for folga, força o dia
+   seguinte a virar DSR (preferência) ou, se ele não existir no período ou estiver travado, o
+   dia anterior — só se ambos os vizinhos estiverem travados (🔒) ou fora do período é que a
+   folga fica de fora mesmo, sem solução sem violar um ajuste manual. Só converte SOBREAVISO em
+   DSR (nunca aumenta a carga de ninguém), então é seguro rodar antes do limite de 6 dias. */
+function garantirFolgaAdjacenteDomingoFeriado(apenasEis){
+  let mudou = false;
+  FUNCIONARIOS.forEach((f,ei)=>{
+    if(!f.ativo || !grid[ei]) return;
+    if(apenasEis && !apenasEis.has(ei)) return;
+    for(let d=0; d<NDIAS; d++){
+      const cel = grid[ei][d];
+      if(cel.st !== 'SOBREAVISO') continue;
+      const especial = DIAS[d].getDay()===0 || !!cel.feriadoNome;
+      if(!especial) continue;
+      const antes = d>0 ? grid[ei][d-1] : null;
+      const depois = d<NDIAS-1 ? grid[ei][d+1] : null;
+      const jaTemFolga = (antes && antes.st!=='SOBREAVISO') || (depois && depois.st!=='SOBREAVISO');
+      if(jaTemFolga) continue;
+      if(depois && !depois.lock){ depois.st = 'DSR'; mudou = true; }
+      else if(antes && !antes.lock){ antes.st = 'DSR'; mudou = true; }
+    }
+  });
+  return mudou;
+}
+function limitarSeteDiasConsecutivos(apenasEis){
+  let mudou = false;
+  FUNCIONARIOS.forEach((f,ei)=>{
+    if(!f.ativo || !grid[ei]) return;
+    if(apenasEis && !apenasEis.has(ei)) return;
+    let consec = 0;
+    for(let d=0; d<NDIAS; d++){
+      const cel = grid[ei][d];
+      if(cel.st === 'SOBREAVISO'){
+        consec++;
+        if(consec > 6){
+          if(!cel.lock){ cel.st = 'DSR'; mudou = true; consec = 0; }
+        }
+      } else {
+        consec = 0;
+      }
+    }
+  });
+  return mudou;
+}
+/* Regra: quando uma mesma semana (segunda a domingo) acaba ficando com MAIS de 1 dia marcado
+   como DSR — por exemplo, o DSR normal da semana (geralmente segunda) mais um dia de folga
+   extra forçado por garantirFolgaAdjacenteDomingoFeriado() ou por limitarSeteDiasConsecutivos
+   — só o PRIMEIRO DSR da semana continua sendo o descanso semanal remunerado oficial; os
+   demais viram FOLGA_BH (Folga Banco de Horas), pra deixar claro na grade que é uma folga de
+   compensação extra (ex.: por ter trabalhado domingo/feriado), não o DSR obrigatório em si.
+   Roda por último, depois de qualquer passada que possa gerar um segundo DSR na mesma semana,
+   e nunca mexe em célula travada (🔒). */
+function normalizarDsrDuplicadoParaFolgaBH(apenasEis){
+  let mudou = false;
+  const semanas = semanasDoPeriodoSobreaviso();
+  FUNCIONARIOS.forEach((f, ei)=>{
+    if(!f.ativo || !grid[ei]) return;
+    if(apenasEis && !apenasEis.has(ei)) return;
+    semanas.forEach(({idxs})=>{
+      const diasDsr = idxs.filter(idx=>grid[ei][idx].st==='DSR');
+      if(diasDsr.length<=1) return;
+      diasDsr.slice(1).forEach(idx=>{
+        const cel = grid[ei][idx];
+        if(cel.lock) return;
+        cel.st = 'FOLGA_BH';
+        mudou = true;
+      });
+    });
+  });
+  return mudou;
+}
+function resolverSobreaviso(){
+  limparMarcaGradeLimpaPeriodoAtual();
+  avisarPendenciasSyncDsr(aplicarDsrDoDsrVolante().pendentes);
+  aplicarAncoragemDataInicialIndividual();
+  aplicarFeriados();
+  aplicarAncoragemOficialTecnico();
+  aplicarDsrFixoDomingo();
+  aplicarFeriasCadastradas();
+  garantirCoberturaPorCidadeDomingoAtual();
+  garantirFolgaAdjacenteDomingoFeriado();
+  limitarSeteDiasConsecutivos();
+  normalizarDsrDuplicadoParaFolgaBH();
+  registrarPrimeiraSobreaviso();
+  _ultimoSyncDsr = sincronizarComDsrVolante();
+  agendarSyncDsrRemoto();
+  agendarPullDsrRemoto();
+}
+/* Recalcula SÓ o colaborador informado (e o Oficial↔Técnico ancorado a ele, se houver) — usada
+   pela ação "🚀 Gerar a partir desta data" (ancoragem individual). Diferente de
+   resolverSobreaviso(), que roda todas as passadas pra TODOS os ativos (incluindo
+   garantirCoberturaPorCidadeDomingoAtual(), capaz de escalonar OUTRA pessoa da mesma cidade ou
+   da Equipe reserva pra cobrir um domingo) — aqui cada passada recebe um filtro "apenasEis"
+   restrito a {ei, ancoragem dele}, então absolutamente nada muda pra mais ninguém, mesmo que a
+   base já tenha dados prévios (manuais ou de uma geração automática anterior) que alguma regra
+   normalmente corrigiria. A garantia de cobertura por cidade fica de fora por completo (nunca
+   é chamada aqui) — cada colaborador entra nessa ancoragem um de cada vez; os demais só são
+   recalculados quando o gestor gerar a data inicial deles também, clicar em "Gerar escala
+   automática" ou editar uma célula (que chama resolverSobreaviso() normal). */
+function resolverSobreavisoIndividual(ei){
+  const f = FUNCIONARIOS[ei];
+  if(!f) return;
+  const apenasEis = new Set([ei]);
+  if(f.tipo==='Oficial' && f.tecnicoVinculado){
+    const anc = mapearAncoragensOficialTecnico().find(a=>a.eiOf===ei);
+    if(anc) apenasEis.add(anc.eiTec);
+  } else {
+    oficiaisAncoradosAoTecnico(ei, false).forEach(a=>apenasEis.add(a.eiOf));
+  }
+  limparMarcaGradeLimpaPeriodoAtual();
+  aplicarAncoragemDataInicialIndividual(apenasEis);
+  aplicarFeriados(apenasEis);
+  aplicarAncoragemOficialTecnico(apenasEis);
+  aplicarDsrFixoDomingo(apenasEis);
+  aplicarFeriasCadastradas(apenasEis);
+  garantirFolgaAdjacenteDomingoFeriado(apenasEis);
+  limitarSeteDiasConsecutivos(apenasEis);
+  normalizarDsrDuplicadoParaFolgaBH(apenasEis);
+  registrarPrimeiraSobreaviso();
+}
+let _dsrRemotoTimer = null;
+function agendarSyncDsrRemoto(){
+  clearTimeout(_dsrRemotoTimer);
+  _dsrRemotoTimer = setTimeout(sincronizarComDsrVolanteRemoto, 1500);
+}
+let _ultimoSyncDsr = {sincronizados:0, colaboradores:0, emComum:0};
+function resolverTudo(){ resolverSobreaviso(); }
+
+function gerarEscala(){
+  if(grid.some(r=>r.some(c=>c.lock))){
+    if(!confirm("Gerar do zero apaga os ajustes manuais (🔒) deste período. Continuar?")) return;
+  }
+  novaGrade(); aplicarRodizioAutomatico(); resolverSobreaviso(); renderAll(); lsSave();
+  const problemas = auditar().viols.filter(v=>['SOBREPOSTO','CONSECUTIVO'].includes(v.codigo));
+  if(problemas.length){
+    alert('A melhor escala possível foi gerada, mas ainda existem pontos que podem gerar hora extra ou sobreposição. Verifique os alertas da auditoria para ajustar colaboradores, ancoragens, férias ou o número de Simultâneos/dia.');
+  }
+}
+function limparAjustes(){
+  grid.forEach(r=>r.forEach(c=>{c.lock=false;}));
+  resolverSobreaviso(); renderAll(); lsSave();
+}
+
+/* ================= ATRIBUIÇÃO MANUAL DE SEMANA (segunda a domingo) ================= */
+/* Regra do cadastro manual: sobreaviso roda em blocos de uma semana inteira (segunda a
+   domingo), intercalando de colaborador pra colaborador a cada semana. O atalho já aplica o
+   descanso no dia que mais reduz a carga de horas, em vez de forçar 7 dias de sobreaviso. */
+function abrirModalAtribuirSemana(){
+  if(colabsSelecionados.size===0){ alert('Selecione ao menos um colaborador (checkbox na coluna da esquerda da grade) antes de atribuir a semana.'); return; }
+  const nomes = [...colabsSelecionados].map(ei=>FUNCIONARIOS[ei] && FUNCIONARIOS[ei].nome).filter(Boolean).join(', ');
+  document.getElementById('atribuirSemanaAlvo').textContent = `Colaborador(es) selecionado(s): ${nomes}`;
+  document.getElementById('atribuirSemanaData').value = '';
+  document.getElementById('modalAtribuirSemana').classList.add('show');
+}
+function fecharModalAtribuirSemana(){ document.getElementById('modalAtribuirSemana').classList.remove('show'); }
+/* Acha o índice em DIAS que corresponde a um Date qualquer (comparando ano/mês/dia, sem
+   conversão de fuso) — retorna -1 se a data cai fora do período atualmente carregado. */
+function _indiceDoDia(dataAlvo){
+  for(let i=0;i<DIAS.length;i++){
+    const d = DIAS[i];
+    if(d.getFullYear()===dataAlvo.getFullYear() && d.getMonth()===dataAlvo.getMonth() && d.getDate()===dataAlvo.getDate()) return i;
+  }
+  return -1;
+}
+function confirmarAtribuirSemana(){
+  const dataStr = document.getElementById('atribuirSemanaData').value;
+  if(!dataStr){ alert('Escolha a segunda-feira de início.'); return; }
+  const inicio = new Date(dataStr+'T00:00:00');
+  if(isNaN(inicio.getTime())){ alert('Data inválida.'); return; }
+  if(inicio.getDay() !== 1){ alert('A data escolhida precisa ser uma segunda-feira.'); return; }
+  if(colabsSelecionados.size===0){ alert('Nenhum colaborador selecionado.'); return; }
+  let diasAplicados = 0;
+  for(let k=0; k<7; k++){
+    const dia = new Date(inicio);
+    dia.setDate(dia.getDate()+k);
+    const idx = _indiceDoDia(dia);
+    if(idx===-1) continue; // fora do período atualmente carregado — ignora esse dia específico
+    colabsSelecionados.forEach(ei=>{
+      if(!grid[ei]) return;
+      grid[ei][idx].st = statusSobreavisoAjustadoSemana(ei, idx);
+      grid[ei][idx].lock = true;
+    });
+    diasAplicados++;
+  }
+  if(diasAplicados===0){ alert('Essa semana está totalmente fora do período atual (' + fmtFull(D0) + ' a ' + fmtFull(periodoDatas(periodoAno,periodoMes).d1) + ').'); return; }
+  resolverSobreaviso();
+  renderAll();
+  renderListaColab();
+  lsSave();
+  fecharModalAtribuirSemana();
+}
+/* Limpeza da grade: apaga as colunas de dias/datas do período atual e deixa somente DSR.
+   Colaboradores, férias cadastradas, vínculos, horários e demais configurações permanecem. */
+function aplicarDsrFixoDomingoSomenteLimpeza(){
+  const alvos = new Set(GO_DSR_FIXO_DOMINGO.map(_normalizarNomeGO));
+  if(!alvos.size) return false;
+  let mudou = false;
+  FUNCIONARIOS.forEach((f, ei)=>{
+    if(!f.ativo || !grid[ei] || !alvos.has(_normalizarNomeGO(f.go))) return;
+    for(let d=0; d<NDIAS; d++){
+      const cel = grid[ei][d];
+      const domingo = DIAS[d].getDay()===0;
+      if(domingo && cel.st!=='DSR'){
+        cel.st = 'DSR';
+        mudou = true;
+      } else if(!domingo && cel.st==='DSR'){
+        cel.st = 'LIVRE';
+        mudou = true;
+      }
+      if(cel.lock || cel.feriadoNome){
+        cel.lock = false;
+        cel.feriadoNome = '';
+        mudou = true;
+      }
+    }
+  });
+  return mudou;
+}
+function limparGradeMantendoApenasDsrs(){
+  const dsrsAtuais = grid.map(row=>Array.isArray(row) ? row.map(c=>c && c.st==='DSR') : []);
+  grid = FUNCIONARIOS.map((_,ei)=> DIAS.map((_,di)=>({
+    st: (dsrsAtuais[ei] && dsrsAtuais[ei][di]) ? 'DSR' : 'LIVRE',
+    lock: false,
+    feriadoNome: ''
+  })));
+  aplicarSomenteDsrDoDsrVolante();
+  aplicarDsrFixoDomingoSomenteLimpeza();
+}
+function atualizarTelaAposMesclaSobreaviso(){
+  if(periodoComGradeLimpaManual()) limparGradeMantendoApenasDsrs();
+  else resolverSobreaviso();
+  renderAll();
+  renderListaColab();
+}
+function limparTudo(){
+  if(periodoAno==null){ alert('Nenhum período carregado para limpar.'); return; }
+  if(!confirm('Limpar as colunas de dias/datas do período atual e deixar somente as DSRs? Os colaboradores, férias cadastradas, vínculos e configurações permanecerão intactos.')) return;
+  limparGradeMantendoApenasDsrs();
+  colabsSelecionados.clear();
+  marcarGradeLimpaPeriodoAtual();
+  salvarGridPeriodoAtual();
+  renderAll();
+  renderListaColab();
+  lsSave();
+}
+
+/* ================= AUDITORIA ================= */
+function auditar(){
+  const N = cfgN();
+  const viols = [];
+  const violCells = new Set();
+  const warnCells = new Set();
+  const ativosIdx = [];
+  FUNCIONARIOS.forEach((f,ei)=>{ if(f.ativo) ativosIdx.push(ei); });
+
+  ativosIdx.forEach(ei=>{
+    const f = FUNCIONARIOS[ei];
+    let consec = 0, ini = -1;
+    for(let d=0; d<NDIAS; d++){
+      const cel = grid[ei][d];
+      if(cel.st === 'SOBREAVISO'){
+        if(consec===0) ini = d;
+        consec++;
+        if(consec > 6){
+          viols.push({tipo:'err', codigo:'CONSECUTIVO', ei, dia:d, ini, msg:`${f.nome}: ${consec} dias seguidos de sobreaviso até ${fmt(DIAS[d])} — limite de 6 dias, igual ao Painel DSR Volante (folga obrigatória antes do 7º dia).`});
+          violCells.add(ei+'-'+d);
+        }
+      } else consec = 0;
+    }
+  });
+
+  let minCob = Infinity, minDia = null;
+  for(let d=0; d<NDIAS; d++){
+    // A exceção de segunda-feira foi removida: com o rodízio automático não rodando mais
+    // sozinho (só quando "Gerar escala automática" é clicado) e a escala podendo ser 100%
+    // manual, o dia de descanso de cada colaborador pode ser qualquer um — não faz mais
+    // sentido tratar toda segunda como universalmente esperada de cobertura baixa.
+    const cobertosIdx = ativosIdx.filter(ei=>grid[ei][d].st==='SOBREAVISO');
+    let cobertos = cobertosIdx.length;
+    if(cobertos < minCob){ minCob = cobertos; minDia = d; }
+    if(ativosIdx.length && cobertos < N){
+      viols.push({tipo:'warn', codigo:'COBERTURA', dia:d, msg:`Cobertura insuficiente em ${fmt(DIAS[d])}: ${cobertos}/${N} colaborador(es) de sobreaviso.`});
+    } else if(ativosIdx.length && cobertos > N){
+      cobertosIdx.forEach(ei=>warnCells.add(ei+'-'+d));
+      const nomes = cobertosIdx.map(ei=>FUNCIONARIOS[ei].nome).join(', ');
+      viols.push({tipo:'warn', codigo:'SOBREPOSTO', dia:d, msg:`Sobreaviso sobreposto em ${fmt(DIAS[d])}: ${cobertos}/${N} colaborador(es). Revise excedentes para reduzir horas: ${nomes}.`});
+    }
+  }
+  if(minCob===Infinity) minCob = 0;
+
+  const nomesErr = new Set(viols.filter(v=>v.tipo==='err').map(v=>v.msg.split(':')[0]));
+  return {viols, violCells, warnCells, minCob, minDia, conformes: ativosIdx.length - nomesErr.size, totalAtivos: ativosIdx.length};
+}
+
+/* ================= SUGESTÕES DE CORREÇÃO DA AUDITORIA ================= */
+function sugestoesParaViolacao(v){
+  switch(v.codigo){
+    case 'CONSECUTIVO':
+      return [
+        {label:`Forçar LIVRE em ${fmt(DIAS[v.dia])}`, acao:'LIVRE', ei:v.ei, d:v.dia},
+        {label:`Forçar DSR em ${fmt(DIAS[v.dia])}`, acao:'DSR', ei:v.ei, d:v.dia},
+      ];
+    default:
+      return [];
+  }
+}
+function aplicarSugestaoViolacao(acao, ei, d){
+  if(ei==null || d==null || !grid[ei]) return;
+  forcarStatus(ei, d, acao);
+  renderAll();
+  lsSave();
+}
+
+/* ================= RENDER ================= */
+/* Repopula as opções de cada filtro dinâmico com os valores realmente cadastrados nos
+   colaboradores. O valor selecionado vem sempre das variáveis internas, não do valor visual
+   que o navegador possa ter restaurado automaticamente. */
+function _valorFiltroAtual(id){
+  if(id==='filtroEquipe') return filtroEquipe;
+  if(id==='filtroUf') return filtroUf;
+  if(id==='filtroLocalidade') return filtroLocalidade;
+  if(id==='filtroGa') return filtroGa;
+  if(id==='filtroGo') return filtroGo;
+  if(id==='colabListaLocalidadeFiltro') return filtroListaColabLocalidade;
+  if(id==='colabListaUfFiltro') return filtroListaColabUf;
+  if(id==='colabListaGoFiltro') return filtroListaColabGo;
+  return '';
+}
+function _popularSelectFiltro(id, campo, rotuloTodos, varGlobalSetter){
+  const sel = document.getElementById(id);
+  if(!sel) return;
+  const atual = _valorFiltroAtual(id);
+  const valores = [...new Set(FUNCIONARIOS.map(f=>f[campo]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
+  sel.innerHTML = `<option value="">${rotuloTodos}</option>` + valores.map(v=>`<option value="${v}">${v}</option>`).join('');
+  if(valores.includes(atual)) sel.value = atual; else { sel.value=''; varGlobalSetter(''); }
+}
+function popularFiltroEquipe(){
+  _popularSelectFiltro('filtroEquipe', 'equipe', 'Todas as equipes', v=>filtroEquipe=v);
+  _popularSelectFiltro('filtroUf', 'uf', 'Todas', v=>filtroUf=v);
+  _popularSelectFiltro('filtroLocalidade', 'localidade', 'Todas', v=>filtroLocalidade=v);
+  _popularSelectFiltro('filtroGa', 'ga', 'Todos', v=>filtroGa=v);
+  _popularSelectFiltro('filtroGo', 'go', 'Todos', v=>filtroGo=v);
+}
+/* Filtros da lista dentro de "Gerenciar colaboradores" (Cidade/UF/Coordenador) — mesmo padrão
+   reaproveitado de _popularSelectFiltro, mas com IDs/variáveis próprios pra não interferir nos
+   filtros da barra de ferramentas principal (que afetam a grade, não esta lista). */
+function popularFiltroListaColab(){
+  _popularSelectFiltro('colabListaLocalidadeFiltro', 'localidade', 'Todas', v=>filtroListaColabLocalidade=v);
+  _popularSelectFiltro('colabListaUfFiltro', 'uf', 'Todas', v=>filtroListaColabUf=v);
+  _popularSelectFiltro('colabListaGoFiltro', 'go', 'Todos', v=>filtroListaColabGo=v);
+}
+function renderAll(){
+  sanearFiltroColaborador();
+  const aud = auditar();
+  const tbl = document.getElementById('grid');
+  // "selecionar todos" cobre só quem está visível com os filtros atuais — mais intuitivo do
+  // que selecionar gente escondida pelo filtro
+  const visiveisIdx = _visiveisIdx();
+  const todosMarcados = visiveisIdx.length>0 && visiveisIdx.every(ei=>colabsSelecionados.has(ei));
+  let h = `<thead><tr><th class="namecol"><label class="nc-check-all"><input type="checkbox" ${todosMarcados?'checked':''} onchange="toggleSelecionarTodos()"> COLABORADOR</label></th>`;
+  DIAS.forEach(d=> h += `<th>${fmt(d)}</th>`);
+  h += '</tr><tr class="dow"><th class="namecol" style="background:var(--navy-2)"></th>';
+  DIAS.forEach(d=> h += `<th>${DOWPT[d.getDay()]}</th>`);
+  h += '</tr></thead><tbody>';
+
+  let horasTotais = 0;
+  visiveisIdx.forEach(ei=>{
+    const f = FUNCIONARIOS[ei];
+    const horas = calcularHorasSobreaviso(ei);
+    horasTotais += horas;
+    const marcado = colabsSelecionados.has(ei);
+    const ancoragem = descricaoAncoragemColab(ei);
+    const tecnicoRefDoOficial = f.tipo==='Oficial' ? mapearAncoragensOficialTecnico().find(a=>a.eiOf===ei) : null;
+    h += `<tr><td class="namecol">
+      <div class="nc-top"><input type="checkbox" class="nc-check" ${marcado?'checked':''} onchange="toggleSelecaoColab(${ei})"><span class="nc-name">${f.nome}</span>${faroVermelhoOficialSemTecnico(ei)}<span class="nc-tipo ${f.tipo==='Oficial'?'nc-tipo-of':'nc-tipo-te'}">${f.tipo==='Oficial'?'Oficial':'Técnico'}</span></div>
+      <span class="nc-sub">${f.equipe?('Equipe: '+f.equipe):'Sem equipe'} · ${f.localidade||'—'}${f.uf?('/'+f.uf):''}${ancoragem?(' · '+ancoragem):''}${f.janelasCustom?' · ⏱ horário próprio':''}</span>
+      <div class="nc-horas" title="Total de horas de sobreaviso no período, calculado pelas janelas configuradas">Sobreaviso: ${horas}h</div>
+    </td>`;
+    DIAS.forEach((d, di)=>{
+      const cel = grid[ei][di], s = ST[cel.st];
+      const cls = ['cell', s.cls];
+      if(d.getDay()===0) cls.push('dom');
+      if(aud.violCells.has(ei+'-'+di)) cls.push('viol');
+      if(aud.warnCells && aud.warnCells.has(ei+'-'+di)) cls.push('warnv');
+      const horasDia = horasSobreavisoDia(cel, d, ei);
+      const janelaTxt = cel.st==='SOBREAVISO' ? textoJanelaDia(cel, d, ei) : '';
+      const ancoraTxt = tecnicoRefDoOficial ? `Escala ancorada ao Técnico ${tecnicoRefDoOficial.tecnico}` : '';
+      const titleParts = [cel.feriadoNome, janelaTxt, ancoraTxt].filter(Boolean);
+      const titleAttr = titleParts.length ? ` title="${titleParts.join(' · ')}"` : '';
+      const reservaCobrindo = f.reserva && cel.st==='SOBREAVISO' && d.getDay()===0;
+      h += `<td class="${cls.join(' ')}"${titleAttr} onclick="abrirPop(event,${ei},${di})">`+
+           `<span class="tag">${s.lbl}</span>`+
+           (cel.feriadoNome?'<span class="fer-badge">🎉</span>':'')+
+           (cel.lock?'<span class="lock">🔒</span>':'')+
+           (reservaCobrindo?'<span class="reserva-badge" title="Equipe reserva cobrindo domingo">🛟</span>':'')+
+           (horasDia>0?`<span class="horas-badge">${fmtJanelaCompacta(cel,d,ei)}</span>`:'')+
+           `</td>`;
+    });
+    h += '</tr>';
+  });
+  h += '</tbody>';
+  tbl.innerHTML = h;
+
+  document.getElementById('kConf').textContent = aud.conformes+'/'+aud.totalAtivos;
+  document.getElementById('kViol').textContent = aud.viols.filter(v=>v.tipo==='err').length;
+  document.getElementById('kWarn').textContent = aud.viols.filter(v=>v.tipo==='warn').length;
+  document.getElementById('kHoras').textContent = Math.round(horasTotais*10)/10+'h';
+  document.getElementById('kAtivos').textContent = aud.totalAtivos;
+  document.getElementById('kCob').textContent = aud.minCob+'/'+cfgN()+(aud.minDia!=null?' ('+fmt(DIAS[aud.minDia])+')':'');
+
+  const vb = document.getElementById('violBody');
+  if(aud.viols.length===0){ vb.innerHTML = '<div class="vempty">✅ Escala 100% conforme: ninguém passa de 6 dias seguidos de sobreaviso e a cobertura mínima está sendo atingida todos os dias.</div>'; }
+  else {
+    const seen = new Set();
+    vb.innerHTML = aud.viols.filter(v=>{ if(seen.has(v.msg))return false; seen.add(v.msg); return true; })
+      .map(v=>{
+        const sugestoes = sugestoesParaViolacao(v);
+        const botoes = sugestoes.map(s=>`<button class="vfix-btn" onclick="aplicarSugestaoViolacao('${s.acao}',${s.ei},${s.d})">${s.label}</button>`).join('');
+        return `<div class="vitem ${v.tipo}">
+          <div class="vitem-row">${v.tipo==='err'?'❌':'⚠️'} <span>${v.msg}</span></div>
+          ${botoes?`<div class="vfix-row">${botoes}</div>`:''}
+        </div>`;
+      }).join('');
+  }
+
+  const {d1} = periodoDatas(periodoAno, periodoMes);
+  const ativosN = FUNCIONARIOS.filter(f=>f.ativo).length;
+  const inativosN = FUNCIONARIOS.length - ativosN;
+  const infoEl = document.getElementById('periodoInfo');
+  const syncTxt = _ultimoSyncDsr.emComum>0 ? ` · 🔗 ${_ultimoSyncDsr.emComum} também no DSR Volante (sobreaviso e DSR aplicados lá)` : '';
+  const ancorasN = mapearAncoragensOficialTecnico().filter(a=>{
+    const of = FUNCIONARIOS[a.eiOf], tec = FUNCIONARIOS[a.eiTec];
+    return of && tec && of.ativo && tec.ativo;
+  }).length;
+  const ancoraTxt = ancorasN ? ` · 🔗 ${ancorasN} ${ancorasN===1?'ancoragem':'ancoragens'} Oficial/Técnico` : '';
+  if(infoEl) infoEl.innerHTML = `Período: <b>${fmtFull(D0)}</b> a <b>${fmtFull(d1)}</b> · ${NDIAS} dias · ${ativosN} colaborador${ativosN!==1?'es':''}${inativosN?` <span style="opacity:.75">(+${inativosN} inativo${inativosN!==1?'s':''})</span>`:''}${ancoraTxt}${syncTxt}`;
+
+  popularFiltroEquipe();
+  popularFiltroListaColab();
+
+  const modalColab = document.getElementById('modalColab');
+  if(modalColab && modalColab.classList.contains('show')) renderListaColab();
+
+  const selInfo = document.getElementById('selecaoInfo');
+  const selTexto = document.getElementById('selecaoTexto');
+  if(selInfo && selTexto){
+    if(colabsSelecionados.size>0){
+      selInfo.style.display = 'block';
+      selTexto.textContent = `${colabsSelecionados.size} colaborador${colabsSelecionados.size!==1?'es':''} selecionado${colabsSelecionados.size!==1?'s':''} — o próximo ajuste na grade vai aplicar em todos eles`;
+    } else {
+      selInfo.style.display = 'none';
+    }
+  }
+
+  ajustarAlturaGrade();
+}
+
+function ajustarAlturaGrade(){
+  const zona = document.querySelector('.sticky-top-zone');
+  const gridScroll = document.querySelector('.grid-scroll');
+  if(!zona || !gridScroll || typeof window.innerHeight!=='number') return;
+  if(window.innerWidth <= 640){
+    gridScroll.style.maxHeight = 'none';
+    return;
+  }
+  const alturaZona = zona.getBoundingClientRect().height;
+  const margem = 40;
+  const disponivel = Math.round(window.innerHeight - alturaZona - margem);
+  gridScroll.style.maxHeight = Math.max(220, disponivel) + 'px';
+}
+window.addEventListener('resize', ajustarAlturaGrade);
+
+/* ================= POPOVER DE AJUSTE ================= */
+/* popEis = colaboradores escolhidos na grade. Antes de gravar, alvosReaisAjusteManual()
+   redireciona Oficiais ancorados a um Técnico pro Técnico de referência; o recálculo copia a
+   escala de volta para o Oficial e impede que o clique pareça ter sido desfeito pela ancoragem. */
+let popEis = [], popD = -1;
+function abrirPop(ev, ei, di){
+  popEis = colabsSelecionados.size ? [...colabsSelecionados] : [ei];
+  popD = di;
+  const pop = document.getElementById('pop');
+  const unico = popEis.length===1;
+  const tituloQuem = unico ? FUNCIONARIOS[popEis[0]].nome.split(' ')[0] : `${popEis.length} colaboradores selecionados`;
+  document.getElementById('popTitle').textContent = tituloQuem+' · '+fmtFull(DIAS[di])+' ('+DOWPT[DIAS[di].getDay()]+')';
+  const cel = unico ? grid[popEis[0]][di] : null;
+  document.getElementById('popOpts').innerHTML = OPCOES.map(o=>{
+    const sel = unico && cel.st===o;
+    return `<button style="background:${sel?'var(--navy)':'#F2F5FB'};color:${sel?'#fff':'var(--navy)'}" onclick="setStatus('${o}')">${o}</button>`;
+  }).join('');
+  const horasInfo = document.getElementById('popHorasInfo');
+  if(unico && cel.st==='SOBREAVISO'){
+    horasInfo.style.display = 'block';
+    horasInfo.textContent = textoJanelaDia(cel, DIAS[di], popEis[0]);
+  } else {
+    horasInfo.style.display = 'none';
+  }
+  pop.style.display='block';
+  const r = ev.target.closest('td').getBoundingClientRect();
+  let x = r.left + window.scrollX, y = r.bottom + window.scrollY + 4;
+  if(x + 260 > window.scrollX + document.documentElement.clientWidth) x = window.scrollX + document.documentElement.clientWidth - 264;
+  pop.style.left = x+'px'; pop.style.top = y+'px';
+}
+function forcarStatus(ei, d, st){
+  const cel = grid[ei] && grid[ei][d];
+  if(!cel) return false;
+  if(st==='SOBREAVISO' && cel.st!=='SOBREAVISO' && aplicarPrimeiraMarcacaoSobreaviso(ei, d)){
+    return true;
+  }
+  const mudou = cel.st!==st || !cel.lock;
+  cel.st = st; cel.lock = true;
+  return mudou;
+}
+function setStatus(st){
+  if(st==='SOBREAVISO' && areaKeysSolicitacaoManual(popEis).length){
+    aplicarSobreavisoManualOtimizado(popEis, popD);
+  } else {
+    const alvos = alvosReaisAjusteManual(popEis);
+    alvos.forEach(ei=> forcarStatus(ei, popD, st));
+    resolverSobreaviso();
+  }
+  renderAll();
+  fecharPop();
+  lsSave();
+}
+function desbloquearCelula(){
+  alvosReaisAjusteManual(popEis).forEach(ei=>{
+    const cel = grid[ei][popD];
+    if(cel) cel.lock = false;
+  });
+  resolverSobreaviso();
+  renderAll(); fecharPop();
+  lsSave();
+}
+function fecharPop(){ document.getElementById('pop').style.display='none'; }
+document.addEventListener('click', e=>{
+  if(!e.target.closest('#pop') && !e.target.closest('td.cell')) fecharPop();
+});
+
+/* ================= GERENCIAR COLABORADORES ================= */
+function abrirModalColab(){
+  cancelarEdicaoColab();
+  atualizarDatalists();
+  popularFiltroListaColab();
+  renderListaColab();
+  document.getElementById('modalColab').classList.add('show');
+}
+function fecharModalColab(){ document.getElementById('modalColab').classList.remove('show'); }
+/* Edição em linha: reaproveita o mesmo formulário de inclusão, pré-preenchido — evita ter que
+   remover e recadastrar um colaborador só pra corrigir um erro de digitação. Rastreado pelo
+   NOME original (não pelo índice), porque o índice pode mudar se outra linha for removida ou
+   se a lista for reordenada alfabeticamente enquanto o formulário está aberto. */
+let editandoNomeOriginal = null;
+function editarColaborador(ei){
+  const f = FUNCIONARIOS[ei];
+  if(!f) return;
+  editandoNomeOriginal = f.nome;
+  document.getElementById('colabNome').value = f.nome;
+  document.getElementById('colabTipo').value = f.tipo||'Tecnico';
+  document.getElementById('colabEquipe').value = f.equipe||'';
+  document.getElementById('colabUf').value = f.uf||'';
+  document.getElementById('colabLocalidade').value = f.localidade||'';
+  document.getElementById('colabGA').value = f.ga||'';
+  document.getElementById('colabGO').value = f.go||'';
+  atualizarSelectTecnicos(f.nome);
+  document.getElementById('colabTecnicoVinculado').value = f.tecnicoVinculado||'';
+  atualizarVisibilidadeTecnicoVinculado();
+  document.getElementById('colabReserva').checked = !!f.reserva;
+  document.getElementById('btnIncluirColab').textContent = '💾 Salvar edição';
+  document.getElementById('btnCancelarEdicao').style.display = 'inline-block';
+  document.getElementById('colabNome').focus();
+}
+function cancelarEdicaoColab(){
+  editandoNomeOriginal = null;
+  document.getElementById('colabNome').value = '';
+  document.getElementById('colabTipo').value = 'Tecnico';
+  document.getElementById('colabEquipe').value = '';
+  document.getElementById('colabUf').value = '';
+  document.getElementById('colabLocalidade').value = '';
+  document.getElementById('colabGA').value = '';
+  document.getElementById('colabGO').value = '';
+  atualizarSelectTecnicos();
+  document.getElementById('colabTecnicoVinculado').value = '';
+  atualizarVisibilidadeTecnicoVinculado();
+  document.getElementById('colabReserva').checked = false;
+  document.getElementById('btnIncluirColab').textContent = '➕ Incluir';
+  document.getElementById('btnCancelarEdicao').style.display = 'none';
+}
+/* Localidade/UF não são fixas — vêm da base importada (ou digitação manual), então em vez de
+   um <select> com opções travadas, usamos <input> com <datalist> alimentada pelos valores já
+   cadastrados, pra sugerir sem restringir. */
+function atualizarDatalists(){
+  const equipes = [...new Set(FUNCIONARIOS.map(f=>f.equipe).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
+  const dlEq = document.getElementById('equipesList');
+  if(dlEq) dlEq.innerHTML = equipes.map(e=>`<option value="${e}">`).join('');
+  const ufs = [...new Set(FUNCIONARIOS.map(f=>f.uf).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
+  const dlUf = document.getElementById('ufsList');
+  if(dlUf) dlUf.innerHTML = ufs.map(u=>`<option value="${u}">`).join('');
+  const localidades = [...new Set(FUNCIONARIOS.map(f=>f.localidade).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
+  const dlLoc = document.getElementById('localidadesList');
+  if(dlLoc) dlLoc.innerHTML = localidades.map(l=>`<option value="${l}">`).join('');
+  atualizarSelectTecnicos();
+}
+/* Ancoragem manual Oficial -> Técnico: o Oficial não é pareado automaticamente por Equipe; o
+   gestor escolhe explicitamente qual Técnico esse Oficial passa a seguir. */
+function atualizarSelectTecnicos(nomeAtualExcluir){
+  const sel = document.getElementById('colabTecnicoVinculado');
+  if(!sel) return;
+  const valorAtual = sel.value;
+  const tecnicos = FUNCIONARIOS.filter(f=> f.tipo!=='Oficial' && f.nome!==nomeAtualExcluir)
+    .sort((a,b)=> a.nome.localeCompare(b.nome,'pt-BR'));
+  sel.innerHTML = '<option value="">— nenhum —</option>' + tecnicos.map(f=>`<option value="${f.nome}">${f.nome}</option>`).join('');
+  if(tecnicos.some(f=>f.nome===valorAtual)) sel.value = valorAtual;
+}
+function atualizarVisibilidadeTecnicoVinculado(){
+  const wrap = document.getElementById('colabTecnicoWrap');
+  const tipo = document.getElementById('colabTipo').value;
+  if(wrap) wrap.style.display = tipo==='Oficial' ? 'block' : 'none';
+}
+/* ================= PERÍODOS DE FÉRIAS (dentro de Gerenciar colaboradores) ================= */
+/* Painel expansível por colaborador — evita ter que marcar dia a dia na grade quando o período
+   de férias já é conhecido de antemão. Só um colaborador por vez fica expandido. */
+let feriasAbertoEi = -1;
+let filtroListaColabTipo = '';
+let filtroListaColabLocalidade = '';
+let filtroListaColabUf = '';
+let filtroListaColabGo = '';
+let filtroListaColabSemTecnico = false;
+function toggleFeriasPainel(ei){
+  feriasAbertoEi = (feriasAbertoEi===ei) ? -1 : ei;
+  renderListaColab();
+}
+function renderFeriasPainel(ei){
+  const f = FUNCIONARIOS[ei];
+  if(!f) return '';
+  const periodos = f.ferias||[];
+  const lista = periodos.length
+    ? periodos.map((p,pi)=>`<div class="ferias-item"><span>${fmtDataBR(p.ini)} a ${fmtDataBR(p.fim)}</span><button class="btn-danger" onclick="removerPeriodoFerias(${ei},${pi})">✕</button></div>`).join('')
+    : '<div style="color:var(--muted);font-size:11px">Nenhum período de férias cadastrado.</div>';
+  return `<div class="ferias-painel">
+    ${lista}
+    <div class="ferias-add-row">
+      <input type="date" id="feriasIni-${ei}">
+      <span>até</span>
+      <input type="date" id="feriasFim-${ei}">
+      <button class="btn-primary" onclick="adicionarPeriodoFerias(${ei})">➕ Adicionar período</button>
+    </div>
+  </div>`;
+}
+function adicionarPeriodoFerias(ei){
+  const f = FUNCIONARIOS[ei];
+  if(!f) return;
+  const ini = document.getElementById('feriasIni-'+ei).value;
+  const fim = document.getElementById('feriasFim-'+ei).value;
+  if(!ini || !fim){ alert('Informe as duas datas do período de férias.'); return; }
+  if(fim < ini){ alert('A data final não pode ser anterior à data inicial.'); return; }
+  if(!Array.isArray(f.ferias)) f.ferias = [];
+  f.ferias.push({ini, fim});
+  f.ferias.sort((a,b)=> a.ini.localeCompare(b.ini));
+  resolverSobreaviso(); renderAll(); renderListaColab(); lsSave();
+}
+function removerPeriodoFerias(ei, pi){
+  const f = FUNCIONARIOS[ei];
+  if(!f || !f.ferias) return;
+  f.ferias.splice(pi,1);
+  resolverSobreaviso(); renderAll(); renderListaColab(); lsSave();
+}
+/* ================= HORÁRIO INDIVIDUAL DE SOBREAVISO (por colaborador) ================= */
+/* Além da configuração global (🕒 Horários de sobreaviso), cada colaborador pode ter uma janela
+   própria que substitui a global só pros dias dele — útil quando alguém tem um acordo de horário
+   diferente do padrão da equipe. Igual ao painel de Férias, só um colaborador expandido por vez. */
+let janelasAbertoEi = -1;
+function toggleJanelasPainel(ei){
+  janelasAbertoEi = (janelasAbertoEi===ei) ? -1 : ei;
+  renderListaColab();
+}
+function renderJanelasPainel(ei){
+  const f = FUNCIONARIOS[ei];
+  if(!f) return '';
+  const j = normalizarJanelas(f.janelasCustom || CFG_JANELAS);
+  return `<div class="ferias-painel">
+    <label class="nc-toggle" style="margin-bottom:8px">
+      <input type="checkbox" id="janAtiva-${ei}" ${f.janelasCustom?'checked':''} onchange="document.getElementById('janCampos-${ei}').style.display=this.checked?'grid':'none'">
+      Usar horário próprio (substitui o padrão só pra este colaborador)
+    </label>
+    <div class="janela-grid" id="janCampos-${ei}" style="display:${f.janelasCustom?'grid':'none'}">
+      <label>Segunda a sexta · noite</label><input type="time" id="janIndSemIni-${ei}" value="${j.semana.ini}"><input type="time" id="janIndSemFim-${ei}" value="${j.semana.fim}">
+      <label>Terça a sexta · madrugada</label><input type="time" id="janIndTerSexIni-${ei}" value="${j.terSex.ini}"><input type="time" id="janIndTerSexFim-${ei}" value="${j.terSex.fim}">
+      <label>Sábado · madrugada</label><input type="time" id="janIndSabMadrIni-${ei}" value="${j.sabadoMadrugada.ini}"><input type="time" id="janIndSabMadrFim-${ei}" value="${j.sabadoMadrugada.fim}">
+      <label>Sábado · tarde</label><input type="time" id="janIndSabIni-${ei}" value="${j.sabado.ini}"><input type="time" id="janIndSabFim-${ei}" value="${j.sabado.fim}">
+      <label>Domingo/Feriado · madrugada</label><input type="time" id="janIndDomMadrIni-${ei}" value="${j.domFerMadrugada.ini}"><input type="time" id="janIndDomMadrFim-${ei}" value="${j.domFerMadrugada.fim}">
+      <label>Domingo/Feriado · dia/noite</label><input type="time" id="janIndDomIni-${ei}" value="${j.domFer.ini}"><input type="time" id="janIndDomFim-${ei}" value="${j.domFer.fim}">
+    </div>
+    <div class="ferias-add-row">
+      <button class="btn-primary" onclick="salvarJanelasIndividuais(${ei})">💾 Salvar horário deste colaborador</button>
+    </div>
+  </div>`;
+}
+function salvarJanelasIndividuais(ei){
+  const f = FUNCIONARIOS[ei];
+  if(!f) return;
+  const ativa = document.getElementById('janAtiva-'+ei).checked;
+  if(!ativa){
+    f.janelasCustom = null;
+  } else {
+    f.janelasCustom = normalizarJanelas({
+      semana:{ini:document.getElementById('janIndSemIni-'+ei).value||'', fim:document.getElementById('janIndSemFim-'+ei).value||''},
+      terSex:{ini:document.getElementById('janIndTerSexIni-'+ei).value||'', fim:document.getElementById('janIndTerSexFim-'+ei).value||''},
+      sabadoMadrugada:{ini:document.getElementById('janIndSabMadrIni-'+ei).value||'', fim:document.getElementById('janIndSabMadrFim-'+ei).value||''},
+      sabado:{ini:document.getElementById('janIndSabIni-'+ei).value||'', fim:document.getElementById('janIndSabFim-'+ei).value||''},
+      domFerMadrugada:{ini:document.getElementById('janIndDomMadrIni-'+ei).value||'', fim:document.getElementById('janIndDomMadrFim-'+ei).value||''},
+      domFer:{ini:document.getElementById('janIndDomIni-'+ei).value||'', fim:document.getElementById('janIndDomFim-'+ei).value||''}
+    });
+  }
+  renderAll(); renderListaColab(); lsSave();
+}
+/* ================= DATA INICIAL INDIVIDUAL DE SOBREAVISO (por colaborador) ================= */
+/* Painel expansível igual ao de Férias/Horário — define f.dataInicialSobreaviso e a escala
+   desse colaborador passa a ser calculada pela ancoragem individual (ver
+   aplicarAncoragemDataInicialIndividual), fora do rodízio automático geral. */
+let inicioAbertoEi = -1;
+function toggleInicioPainel(ei){
+  inicioAbertoEi = (inicioAbertoEi===ei) ? -1 : ei;
+  renderListaColab();
+}
+function renderInicioPainel(ei){
+  const f = FUNCIONARIOS[ei];
+  if(!f) return '';
+  const atual = f.dataInicialSobreaviso
+    ? `<div style="margin-bottom:8px">Início atual: <b>${fmtDataBR(f.dataInicialSobreaviso)}</b> (semana sim/semana não a partir dali) <button class="btn-danger" onclick="removerInicioIndividual(${ei})">✕ Remover</button></div>`
+    : '<div style="color:var(--muted);font-size:11px;margin-bottom:8px">Sem data inicial definida — a escala segue o rodízio automático normal.</div>';
+  return `<div class="ferias-painel">
+    ${atual}
+    <div class="ferias-add-row">
+      <input type="date" id="inicioData-${ei}" value="${f.dataInicialSobreaviso||''}">
+      <button class="btn-primary" onclick="salvarInicioIndividual(${ei})">🚀 Gerar a partir desta data</button>
+    </div>
+    <div style="color:var(--muted);font-size:10.5px;margin-top:6px">A partir da data informada, este colaborador (e o Oficial ancorado a ele, se houver) passa a alternar semana de sobreaviso sim/semana não sozinho, seguindo os horários configurados — sai do rodízio automático geral. Gera só pra este colaborador e o Oficial vinculado a ele; os demais colaboradores não são afetados e precisam ser incluídos individualmente, um de cada vez.</div>
+  </div>`;
+}
+function salvarInicioIndividual(ei){
+  const f = FUNCIONARIOS[ei];
+  if(!f) return;
+  const data = document.getElementById('inicioData-'+ei).value;
+  if(!data){ alert('Informe a data inicial.'); return; }
+  f.dataInicialSobreaviso = data;
+  resolverSobreavisoIndividual(ei); renderAll(); renderListaColab(); lsSave();
+}
+function removerInicioIndividual(ei){
+  const f = FUNCIONARIOS[ei];
+  if(!f) return;
+  if(!confirm('Remover a data inicial? A escala deste colaborador volta a seguir o rodízio automático geral.')) return;
+  f.dataInicialSobreaviso = '';
+  resolverSobreaviso(); renderAll(); renderListaColab(); lsSave();
+}
+function renderListaColab(){
+  const el = document.getElementById('colabLista');
+  if(!el) return;
+  const selFiltro = document.getElementById('colabListaTipoFiltro');
+  if(selFiltro && selFiltro.value!==filtroListaColabTipo) selFiltro.value = filtroListaColabTipo;
+  const selLoc = document.getElementById('colabListaLocalidadeFiltro');
+  if(selLoc && selLoc.value!==filtroListaColabLocalidade) selLoc.value = filtroListaColabLocalidade;
+  const selUf = document.getElementById('colabListaUfFiltro');
+  if(selUf && selUf.value!==filtroListaColabUf) selUf.value = filtroListaColabUf;
+  const selGo = document.getElementById('colabListaGoFiltro');
+  if(selGo && selGo.value!==filtroListaColabGo) selGo.value = filtroListaColabGo;
+  const selSemTec = document.getElementById('colabListaSemTecnicoFiltro');
+  if(selSemTec && selSemTec.checked!==filtroListaColabSemTecnico) selSemTec.checked = filtroListaColabSemTecnico;
+  const infoFiltro = document.getElementById('colabListaFiltroInfo');
+  const totalTecnicos = FUNCIONARIOS.filter(f=>f.tipo!=='Oficial').length;
+  const totalOficiais = FUNCIONARIOS.filter(f=>f.tipo==='Oficial').length;
+  const indices = FUNCIONARIOS.map((_,ei)=>ei).filter(ei=>{
+    const f = FUNCIONARIOS[ei];
+    if(filtroListaColabTipo && f.tipo!==filtroListaColabTipo) return false;
+    if(filtroListaColabLocalidade && f.localidade!==filtroListaColabLocalidade) return false;
+    if(filtroListaColabUf && f.uf!==filtroListaColabUf) return false;
+    if(filtroListaColabGo && f.go!==filtroListaColabGo) return false;
+    if(filtroListaColabSemTecnico && !oficialSemTecnico(ei)) return false;
+    return true;
+  });
+  if(infoFiltro){
+    infoFiltro.textContent = `${indices.length}/${FUNCIONARIOS.length} exibido${indices.length!==1?'s':''} · ${totalTecnicos} ${totalTecnicos===1?'técnico':'técnicos'} · ${totalOficiais} ${totalOficiais===1?'oficial':'oficiais'}`;
+  }
+  if(!FUNCIONARIOS.length){ el.innerHTML = '<div style="color:var(--muted);font-size:12px;padding:10px 0">Nenhum colaborador cadastrado.</div>'; return; }
+  if(!indices.length){ el.innerHTML = '<div style="color:var(--muted);font-size:12px;padding:10px 0">Nenhum colaborador encontrado para este filtro.</div>'; return; }
+  el.innerHTML = indices.map(ei=>{
+    const f = FUNCIONARIOS[ei];
+    const horas = calcularHorasSobreaviso(ei);
+    const gaGo = [f.ga?('G.A: '+f.ga):'', f.go?('G.O: '+f.go):''].filter(Boolean).join(' · ');
+    const nFerias = (f.ferias||[]).length;
+    const vinculo = descricaoAncoragemColab(ei);
+    const linha = `<div class="colab-row">
+      <div class="cr-name"><b>${f.nome}</b>${faroVermelhoOficialSemTecnico(ei)}<span>${f.tipo==='Oficial'?'Oficial':'Técnico'} · ${f.equipe||'sem equipe'} · ${f.localidade||'—'}${f.uf?('/'+f.uf):''}${gaGo?(' · '+gaGo):''}${vinculo?(' · '+vinculo):''}</span></div>
+      <label class="nc-toggle"><input type="checkbox" ${f.ativo?'checked':''} onchange="toggleAtivo(${ei})"> ${f.ativo?'Ativo':'Inativo'}</label>
+      <div class="cr-bh"><span class="cr-bh-total">Sobreaviso no período: ${horas}h</span></div>
+      <div class="cr-actions">
+        <button class="btn-ghost" onclick="toggleFeriasPainel(${ei})">🏖 Férias${nFerias?` (${nFerias})`:''}</button>
+        <button class="btn-ghost" onclick="toggleJanelasPainel(${ei})">🕒 Horário${f.janelasCustom?' (próprio)':''}</button>
+        <button class="btn-ghost" onclick="toggleInicioPainel(${ei})">📅 Início${f.dataInicialSobreaviso?` (${fmtDataBR(f.dataInicialSobreaviso)})`:''}</button>
+        <button class="btn-ghost" onclick="editarColaborador(${ei})">✏ Editar</button>
+        <button class="btn-danger" onclick="removerColaborador(${ei})">✕ Remover</button>
+      </div>
+    </div>`;
+    return linha + (feriasAbertoEi===ei ? renderFeriasPainel(ei) : '') + (janelasAbertoEi===ei ? renderJanelasPainel(ei) : '') + (inicioAbertoEi===ei ? renderInicioPainel(ei) : '');
+  }).join('');
+}
+function toggleAtivo(ei){
+  FUNCIONARIOS[ei].ativo = !FUNCIONARIOS[ei].ativo;
+  resolverSobreaviso(); renderAll(); renderListaColab(); lsSave();
+}
+function ordenarColaboradoresAZ(){
+  const indices = FUNCIONARIOS.map((_,i)=>i)
+    .sort((a,b)=> FUNCIONARIOS[a].nome.localeCompare(FUNCIONARIOS[b].nome, 'pt-BR', {sensitivity:'base'}));
+  FUNCIONARIOS = indices.map(i=>FUNCIONARIOS[i]);
+  if(grid.length===indices.length) grid = indices.map(i=>grid[i]);
+}
+function incluirColaborador(){
+  const nome = document.getElementById('colabNome').value.trim();
+  if(!nome){ alert('Informe o nome do colaborador.'); return; }
+  const idxEditando = editandoNomeOriginal!=null ? FUNCIONARIOS.findIndex(f=>f.nome===editandoNomeOriginal) : -1;
+  const duplicado = FUNCIONARIOS.some((f,i)=> i!==idxEditando && f.nome.trim().toUpperCase()===nome.toUpperCase());
+  if(duplicado){ alert('Já existe um colaborador com esse nome.'); return; }
+  const tipo = document.getElementById('colabTipo').value;
+  const equipe = document.getElementById('colabEquipe').value.trim();
+  const uf = document.getElementById('colabUf').value.trim();
+  const localidade = document.getElementById('colabLocalidade').value.trim();
+  const ga = document.getElementById('colabGA').value.trim();
+  const go = document.getElementById('colabGO').value.trim();
+  const tecnicoVinculado = tipo==='Oficial' ? document.getElementById('colabTecnicoVinculado').value : '';
+  const reserva = document.getElementById('colabReserva').checked;
+  if(idxEditando >= 0){
+    const nomeAntigo = FUNCIONARIOS[idxEditando].nome;
+    if(nomeAntigo !== nome){
+      FUNCIONARIOS.forEach(f=>{ if(f.tecnicoVinculado===nomeAntigo) f.tecnicoVinculado = nome; });
+    }
+    Object.assign(FUNCIONARIOS[idxEditando], {nome, tipo, equipe, uf, localidade, ga, go, tecnicoVinculado, reserva});
+  } else {
+    FUNCIONARIOS.push({nome, tipo, equipe, localidade, uf, ga, go, tecnicoVinculado, reserva, ativo:true, ferias:[], dataInicialSobreaviso:''});
+    grid.push(DIAS.map(()=>({st:"LIVRE", lock:false, feriadoNome:""})));
+  }
+  ordenarColaboradoresAZ();
+  cancelarEdicaoColab();
+  resolverSobreaviso(); renderAll(); renderListaColab(); atualizarDatalists(); lsSave();
+  document.getElementById('colabNome').focus();
+}
+function removerColaborador(ei){
+  const f = FUNCIONARIOS[ei];
+  if(!confirm(`Remover ${f.nome} da escala de sobreaviso?`)) return;
+  FUNCIONARIOS.forEach(o=>{ if(o.tecnicoVinculado===f.nome) o.tecnicoVinculado = ''; });
+  FUNCIONARIOS.splice(ei,1);
+  grid.splice(ei,1);
+  resolverSobreaviso(); renderAll(); renderListaColab(); lsSave();
+}
+/* Importa/atualiza colaboradores a partir de uma planilha XLSX. Além da base simples
+   (Colaborador, Função, Equipe, UF, Localidade, G.A e G.O), também aceita colunas de datas:
+   cada célula preenchida com SOBREAVISO/DSR/LIVRE/etc. vira programação travada na grade. */
+function _normImportKey(s){
+  return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+}
+function _textoImport(v){
+  if(v==null) return '';
+  if(v instanceof Date && !isNaN(v.getTime())) return fmtFull(v);
+  return String(v).replace(/\s+/g,' ').trim();
+}
+function _dataSemHora(d){
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate());
+}
+function _anoParaDataImport(dia, mes){
+  const baseAno = periodoAno || new Date().getFullYear();
+  const baseMes = periodoMes || new Date().getMonth()+1;
+  const {d0,d1} = periodoDatas(baseAno, baseMes);
+  const ini = _dataSemHora(d0), fim = _dataSemHora(d1);
+  for(const ano of [baseAno-1, baseAno, baseAno+1]){
+    const dt = new Date(ano, mes-1, dia);
+    if(dt>=ini && dt<=fim) return ano;
+  }
+  return baseAno;
+}
+function _parseDataImport(v){
+  if(v instanceof Date && !isNaN(v.getTime())) return _dataSemHora(v);
+  if(typeof v==='number' && isFinite(v)){
+    const p = XLSX.SSF && XLSX.SSF.parse_date_code ? XLSX.SSF.parse_date_code(v) : null;
+    if(p && p.y && p.m && p.d) return new Date(p.y, p.m-1, p.d);
+  }
+  const s = _textoImport(v);
+  if(!s) return null;
+  let m = s.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/);
+  if(m){
+    const dt = new Date(Number(m[1]), Number(m[2])-1, Number(m[3]));
+    return isNaN(dt.getTime()) ? null : _dataSemHora(dt);
+  }
+  m = s.match(/^(\d{1,2})[-/.](\d{1,2})(?:[-/.](\d{2,4}))?$/);
+  if(m){
+    const dia = Number(m[1]), mes = Number(m[2]);
+    if(dia<1 || dia>31 || mes<1 || mes>12) return null;
+    let ano = m[3] ? Number(m[3]) : _anoParaDataImport(dia, mes);
+    if(ano<100) ano += 2000;
+    const dt = new Date(ano, mes-1, dia);
+    return isNaN(dt.getTime()) ? null : _dataSemHora(dt);
+  }
+  if(/\d{4}/.test(s)){
+    const t = Date.parse(s);
+    if(!isNaN(t)) return _dataSemHora(new Date(t));
+  }
+  return null;
+}
+function _periodoDaData(date){
+  let ano = date.getFullYear(), mes = date.getMonth()+1;
+  if(date.getDate()<15){ mes--; if(mes===0){ mes=12; ano--; } }
+  return {ano, mes, key:periodoKey(ano, mes)};
+}
+function _linhaVaziaPeriodo(ndias){
+  return Array.from({length:ndias}, ()=>({st:"LIVRE", lock:false, feriadoNome:""}));
+}
+function _aplicarProgramacaoImportada(nome, date, status){
+  const per = _periodoDaData(date);
+  if(periodoAntesDoMinimo(per.ano, per.mes)) return {ok:false, key:per.key};
+  const {d0, ndias} = periodoDatas(per.ano, per.mes);
+  const idx = Math.round((_dataSemHora(date)-_dataSemHora(d0))/86400000);
+  if(idx<0 || idx>=ndias) return {ok:false, key:per.key};
+  if(!STORE.periodos) STORE.periodos = {};
+  if(!STORE.periodos[per.key]) STORE.periodos[per.key] = {porNome:{}};
+  const porNome = STORE.periodos[per.key].porNome;
+  let cels = porNome[nome];
+  if(!Array.isArray(cels) || cels.length!==ndias) cels = _linhaVaziaPeriodo(ndias);
+  const atual = cels[idx] || {st:"LIVRE", lock:false, feriadoNome:""};
+  cels[idx] = {st:status, lock:true, feriadoNome:atual.feriadoNome||''};
+  porNome[nome] = cels;
+  if(periodoAno!=null && per.key===periodoKeyAtual()){
+    const ei = FUNCIONARIOS.findIndex(f=>f.nome.trim().toUpperCase()===nome.trim().toUpperCase());
+    if(ei>=0){
+      if(!grid[ei] || grid[ei].length!==NDIAS) grid[ei] = _linhaVaziaPeriodo(NDIAS);
+      grid[ei][idx] = {st:status, lock:true, feriadoNome:grid[ei][idx] && grid[ei][idx].feriadoNome || ''};
+    }
+  }
+  return {ok:true, key:per.key};
+}
+function _statusImportado(v){
+  const texto = _textoImport(v).replace(/\([^)]*\)/g,'').trim();
+  if(!texto) return null;
+  const n = _normImportKey(texto);
+  if(!n || n==='na' || n==='nan' || n==='null') return null;
+  if(['x','s','sim','sobreaviso','sobreav','sob','plantao','prontidao'].includes(n)) return 'SOBREAVISO';
+  if(['livre','l'].includes(n)) return 'LIVRE';
+  const porStatus = OPCOES.find(o=>_normImportKey(o)===n);
+  if(porStatus) return porStatus;
+  const porLabel = Object.entries(ST).find(([,cfg])=>_normImportKey(cfg.lbl)===n);
+  return porLabel ? porLabel[0] : null;
+}
+function _indiceCampoImport(header, nomes){
+  const alvos = nomes.map(_normImportKey);
+  return header.findIndex(h=>alvos.includes(_normImportKey(h)));
+}
+function _localizarCabecalhoImport(aoa){
+  let melhor = {idx:-1, score:0};
+  aoa.forEach((row,idx)=>{
+    const vals = (row||[]).map(_normImportKey);
+    if(!vals.some(v=>['colaborador','nome','funcionario','funcionarios'].includes(v))) return;
+    const score = vals.reduce((acc,v)=> acc + (['funcao','tipo','equipe','uf','localidade','ga','go'].includes(v)?1:0), 1);
+    if(score>melhor.score) melhor = {idx, score};
+  });
+  return melhor.idx;
+}
+function _colunasDataImport(aoa, headerIdx, header){
+  const maxCols = Math.max(...aoa.map(r=>(r||[]).length), header.length);
+  const cols = [];
+  for(let c=0; c<maxCols; c++){
+    const data = _parseDataImport(header[c]) || _parseDataImport(aoa[headerIdx-1] && aoa[headerIdx-1][c]) || _parseDataImport(aoa[headerIdx-2] && aoa[headerIdx-2][c]);
+    if(data) cols.push({idx:c, data});
+  }
+  return cols;
+}
+function importarBaseXlsx(ev){
+  const file = ev.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = (e)=>{
+    try{
+      const wb = XLSX.read(e.target.result, {type:'array', cellDates:true});
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      const aoa = XLSX.utils.sheet_to_json(ws, {header:1, defval:'', raw:true});
+      const headerIdx = _localizarCabecalhoImport(aoa);
+      if(headerIdx<0) throw new Error('Não encontrei uma linha de cabeçalho com a coluna Colaborador/Nome.');
+      const header = (aoa[headerIdx]||[]).map(_textoImport);
+      const idxNome = _indiceCampoImport(header, ['colaborador','nome','funcionario','funcionarios']);
+      const dateCols = _colunasDataImport(aoa, headerIdx, header);
+      const campo = (row, nomes)=>{
+        const idx = _indiceCampoImport(header, nomes);
+        return idx>=0 ? _textoImport(row[idx]) : '';
+      };
+      let incluidos=0, atualizados=0, programados=0, ignorados=0, linhasValidas=0, primeiroPeriodoProgramado='';
+      aoa.slice(headerIdx+1).forEach(row=>{
+        const nome = _textoImport(row[idxNome]);
+        if(!nome) return;
+        linhasValidas++;
+        const existente = FUNCIONARIOS.find(f=>f.nome.trim().toUpperCase()===nome.toUpperCase());
+        const tipoRaw = (campo(row, ['funcao','função','tipo']) || '').toLowerCase();
+        const tipo = tipoRaw ? (tipoRaw.startsWith('ofic') ? 'Oficial' : 'Tecnico') : (existente ? existente.tipo : 'Tecnico');
+        const equipe = campo(row, ['equipe']);
+        const uf = campo(row, ['uf']);
+        const localidade = campo(row, ['localidade','cidade']);
+        const ga = campo(row, ['ga','g.a','g a']);
+        const go = campo(row, ['go','g.o','g o']);
+        if(existente){
+          existente.tipo = tipo;
+          if(equipe) existente.equipe = equipe;
+          if(uf) existente.uf = uf;
+          if(localidade) existente.localidade = localidade;
+          if(ga) existente.ga = ga;
+          if(go) existente.go = go;
+          atualizados++;
+        } else {
+          FUNCIONARIOS.push({nome, tipo, equipe, localidade, uf, ga, go, ativo:true, ferias:[], tecnicoVinculado:'', janelasCustom:null, dataInicialSobreaviso:'', reserva:false});
+          grid.push(DIAS.map(()=>({st:"LIVRE", lock:false, feriadoNome:""})));
+          incluidos++;
+        }
+        dateCols.forEach(col=>{
+          const status = _statusImportado(row[col.idx]);
+          if(!status) return;
+          const r = _aplicarProgramacaoImportada(nome, col.data, status);
+          if(r.ok){
+            programados++;
+            if(!primeiroPeriodoProgramado) primeiroPeriodoProgramado = r.key;
+          } else {
+            ignorados++;
+          }
+        });
+      });
+      if(!linhasValidas) throw new Error('Nenhum colaborador válido foi encontrado abaixo do cabeçalho.');
+      ordenarColaboradoresAZ();
+      popularSelectPeriodo();
+      if(primeiroPeriodoProgramado && primeiroPeriodoProgramado!==periodoKeyAtual()){
+        const p = parsePeriodoKey(primeiroPeriodoProgramado);
+        carregarPeriodo(p.ano, p.mes);
+      } else {
+        resolverSobreaviso(); renderAll(); renderListaColab(); atualizarDatalists(); lsSave();
+      }
+      let msg = `Importação concluída: ${incluidos} incluído(s), ${atualizados} atualizado(s).`;
+      if(dateCols.length) msg += ` Programação: ${programados} célula(s) de data importada(s).`;
+      if(ignorados) msg += ` ${ignorados} célula(s) ignorada(s) por data fora do período mínimo.`;
+      alert(msg);
+    }catch(err){
+      alert('Erro ao importar a planilha: '+err.message);
+    }
+    ev.target.value = '';
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+/* ================= HORÁRIOS DE SOBREAVISO ================= */
+function abrirModalJanelas(){
+  CFG_JANELAS = normalizarJanelas(CFG_JANELAS);
+  document.getElementById('janSemIni').value = CFG_JANELAS.semana.ini;
+  document.getElementById('janSemFim').value = CFG_JANELAS.semana.fim;
+  document.getElementById('janTerSexIni').value = CFG_JANELAS.terSex.ini;
+  document.getElementById('janTerSexFim').value = CFG_JANELAS.terSex.fim;
+  document.getElementById('janSabMadrIni').value = CFG_JANELAS.sabadoMadrugada.ini;
+  document.getElementById('janSabMadrFim').value = CFG_JANELAS.sabadoMadrugada.fim;
+  document.getElementById('janSabIni').value = CFG_JANELAS.sabado.ini;
+  document.getElementById('janSabFim').value = CFG_JANELAS.sabado.fim;
+  document.getElementById('janDomMadrIni').value = CFG_JANELAS.domFerMadrugada.ini;
+  document.getElementById('janDomMadrFim').value = CFG_JANELAS.domFerMadrugada.fim;
+  document.getElementById('janDomIni').value = CFG_JANELAS.domFer.ini;
+  document.getElementById('janDomFim').value = CFG_JANELAS.domFer.fim;
+  document.getElementById('modalJanelas').classList.add('show');
+}
+function fecharModalJanelas(){ document.getElementById('modalJanelas').classList.remove('show'); }
+function salvarJanelas(){
+  CFG_JANELAS = normalizarJanelas({
+    semana:{ini:document.getElementById('janSemIni').value||'', fim:document.getElementById('janSemFim').value||''},
+    terSex:{ini:document.getElementById('janTerSexIni').value||'', fim:document.getElementById('janTerSexFim').value||''},
+    sabadoMadrugada:{ini:document.getElementById('janSabMadrIni').value||'', fim:document.getElementById('janSabMadrFim').value||''},
+    sabado:{ini:document.getElementById('janSabIni').value||'', fim:document.getElementById('janSabFim').value||''},
+    domFerMadrugada:{ini:document.getElementById('janDomMadrIni').value||'', fim:document.getElementById('janDomMadrFim').value||''},
+    domFer:{ini:document.getElementById('janDomIni').value||'', fim:document.getElementById('janDomFim').value||''}
+  });
+  renderAll(); lsSave();
+  fecharModalJanelas();
+}
+
+/* ================= REGRAS (seção oculta, revelada pelo botão) ================= */
+function toggleRegras(){
+  const nota = document.getElementById('notaRegras');
+  const seta = document.getElementById('regrasSeta');
+  if(!nota) return;
+  const aberta = nota.style.display !== 'none';
+  nota.style.display = aberta ? 'none' : 'block';
+  if(seta) seta.textContent = aberta ? '▾' : '▴';
+}
+
+/* ================= MODAL FERIADOS (idêntico ao Painel DSR Volante) ================= */
+function abrirModalFeriados(){
+  renderFeriadosModal();
+  document.getElementById('modalFeriados').classList.add('show');
+}
+function fecharModalFeriados(){ document.getElementById('modalFeriados').classList.remove('show'); }
+function renderFeriadosModal(){
+  const anoRef = periodoAno || new Date().getFullYear();
+  const nac = [...feriadosNacionais(anoRef), ...feriadosNacionais(anoRef+1)]
+    .filter((f,idx,arr)=> arr.findIndex(x=>x.mes===f.mes && x.dia===f.dia && x.nome===f.nome)===idx)
+    .sort((a,b)=> a.mes-b.mes || a.dia-b.dia);
+  const nacEl = document.getElementById('feriadosNacLista');
+  if(nacEl) nacEl.innerHTML = nac.map(f=>`<div class="colab-row" style="padding:6px 0">
+    <div class="cr-name"><b>${String(f.dia).padStart(2,'0')}/${String(f.mes).padStart(2,'0')}</b><span>${f.nome}</span></div>
+  </div>`).join('');
+
+  garantirFeriadosUfsConfiguradas();
+  const ufEl = document.getElementById('feriadosUfLista');
+  if(ufEl){
+    const ufs = ufsFeriadosEstaduais();
+    if(!ufs.length){
+      ufEl.innerHTML = '<div style="color:var(--muted);font-size:11.5px;padding:8px 0">Cadastre a UF nos Técnicos para liberar os feriados estaduais.</div>';
+    } else {
+      ufEl.innerHTML = ufs.map(uf=>{
+        const lista = (STORE.feriadosEstaduais[uf] || []).slice().sort((a,b)=>a.mes-b.mes||a.dia-b.dia);
+        const linhas = lista.length ? lista.map((f)=>{
+          const idxReal = STORE.feriadosEstaduais[uf].indexOf(f);
+          return `<div class="colab-row" style="padding:5px 0">
+            <div class="cr-name"><b>${String(f.dia).padStart(2,'0')}/${String(f.mes).padStart(2,'0')}</b><span>${htmlTxt(f.nome)}</span></div>
+            <button class="btn-danger" onclick="removerFeriadoEstadual('${uf}',${idxReal})">✕</button>
+          </div>`;
+        }).join('') : '<div style="color:var(--muted);font-size:11.5px;padding:4px 0">Nenhum feriado cadastrado ainda.</div>';
+        return `<div style="margin-bottom:16px">
+          <div class="fer-cidade-tit">${uf}</div>
+          ${linhas}
+          <div class="fer-add-row">
+            <input type="number" min="1" max="31" placeholder="Dia" id="feDia-${uf}" style="width:60px">
+            <input type="number" min="1" max="12" placeholder="Mês" id="feMes-${uf}" style="width:60px">
+            <input type="text" placeholder="Nome do feriado" id="feNome-${uf}" style="flex:1">
+            <button class="btn-primary" onclick="incluirFeriadoEstadual('${uf}')">➕</button>
+          </div>
+        </div>`;
+      }).join('');
+    }
+  }
+
+  garantirFeriadosCidadesConfiguradas();
+  const muniEl = document.getElementById('feriadosMuniLista');
+  if(!muniEl) return;
+  const cidades = cidadesFeriadosMunicipais();
+  if(!cidades.length){
+    muniEl.innerHTML = '<div style="color:var(--muted);font-size:11.5px;padding:8px 0">Cadastre a Localidade nos Técnicos para liberar os feriados municipais por cidade.</div>';
+    return;
+  }
+  muniEl.innerHTML = cidades.map(cidade=>{
+    const slug = slugCidade(cidade);
+    const cidadeArg = jsArgCidade(cidade);
+    const cidadeTxt = htmlTxt(cidade);
+    const lista = (STORE.feriadosMunicipais[cidade] || []).slice().sort((a,b)=>a.mes-b.mes||a.dia-b.dia);
+    const linhas = lista.length ? lista.map((f)=>{
+      const idxReal = STORE.feriadosMunicipais[cidade].indexOf(f);
+      return `<div class="colab-row" style="padding:5px 0">
+        <div class="cr-name"><b>${String(f.dia).padStart(2,'0')}/${String(f.mes).padStart(2,'0')}</b><span>${htmlTxt(f.nome)}</span></div>
+        <button class="btn-danger" onclick="removerFeriadoMunicipal('${cidadeArg}',${idxReal})">✕</button>
+      </div>`;
+    }).join('') : '<div style="color:var(--muted);font-size:11.5px;padding:4px 0">Nenhum feriado cadastrado ainda.</div>';
+    return `<div style="margin-bottom:16px">
+      <div class="fer-cidade-tit">${cidadeTxt}</div>
+      ${linhas}
+      <div class="fer-add-row">
+        <input type="number" min="1" max="31" placeholder="Dia" id="fmDia-${slug}" style="width:60px">
+        <input type="number" min="1" max="12" placeholder="Mês" id="fmMes-${slug}" style="width:60px">
+        <input type="text" placeholder="Nome do feriado" id="fmNome-${slug}" style="flex:1">
+        <button class="btn-primary" onclick="incluirFeriadoMunicipal('${cidadeArg}')">➕</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+function incluirFeriadoMunicipal(cidade){
+  cidade = localidadeNormalizada(cidade);
+  const slug = slugCidade(cidade);
+  const dia = parseInt(document.getElementById('fmDia-'+slug).value);
+  const mes = parseInt(document.getElementById('fmMes-'+slug).value);
+  const nome = document.getElementById('fmNome-'+slug).value.trim();
+  if(!dia || !mes || dia<1 || dia>31 || mes<1 || mes>12){ alert('Informe dia e mês válidos.'); return; }
+  if(!nome){ alert('Informe o nome do feriado.'); return; }
+  if(!STORE.feriadosMunicipais) STORE.feriadosMunicipais = feriadosMunicipaisPadrao();
+  if(!STORE.feriadosMunicipais[cidade]) STORE.feriadosMunicipais[cidade] = [];
+  STORE.feriadosMunicipais[cidade].push({dia,mes,nome});
+  lsSave(); renderFeriadosModal(); resolverSobreaviso(); renderAll();
+}
+function removerFeriadoMunicipal(cidade, idx){
+  cidade = localidadeNormalizada(cidade);
+  if(!confirm('Remover este feriado municipal?')) return;
+  STORE.feriadosMunicipais[cidade].splice(idx,1);
+  lsSave(); renderFeriadosModal(); resolverSobreaviso(); renderAll();
+}
+function incluirFeriadoEstadual(uf){
+  uf = ufNormalizada(uf);
+  const dia = parseInt(document.getElementById('feDia-'+uf).value);
+  const mes = parseInt(document.getElementById('feMes-'+uf).value);
+  const nome = document.getElementById('feNome-'+uf).value.trim();
+  if(!dia || !mes || dia<1 || dia>31 || mes<1 || mes>12){ alert('Informe dia e mês válidos.'); return; }
+  if(!nome){ alert('Informe o nome do feriado.'); return; }
+  if(!STORE.feriadosEstaduais) STORE.feriadosEstaduais = feriadosEstaduaisPadrao();
+  if(!STORE.feriadosEstaduais[uf]) STORE.feriadosEstaduais[uf] = [];
+  STORE.feriadosEstaduais[uf].push({dia,mes,nome});
+  lsSave(); renderFeriadosModal(); resolverSobreaviso(); renderAll();
+}
+function removerFeriadoEstadual(uf, idx){
+  uf = ufNormalizada(uf);
+  if(!confirm('Remover este feriado estadual?')) return;
+  STORE.feriadosEstaduais[uf].splice(idx,1);
+  lsSave(); renderFeriadosModal(); resolverSobreaviso(); renderAll();
+}
+
+/* ================= EXPORT XLSX ================= */
+function exportarXlsx(){
+  const aoa = [];
+  aoa.push(["","","","","","","","", ...DIAS.map(d=>d)]);
+  aoa.push(["","","","","","","","", ...DIAS.map(d=>DOWPT[d.getDay()])]);
+  aoa.push(["COLABORADOR","FUNÇÃO","EQUIPE","UF","LOCALIDADE","G.A","G.O","HORAS SOBREAVISO (h)", ...DIAS.map(()=> "")]);
+  FUNCIONARIOS.forEach((f,ei)=>{
+    if(!f.ativo) return; // exportação sempre só com colaboradores ativos
+    const horas = calcularHorasSobreaviso(ei);
+    aoa.push([f.nome, f.tipo==='Oficial'?'Oficial':'Técnico', f.equipe||'', f.uf||'', f.localidade||'', f.ga||'', f.go||'', horas, ...DIAS.map((d,di)=>{
+      const c = grid[ei][di];
+      const hd = horasSobreavisoDia(c, d, ei);
+      return ST[c.st].lbl + (hd>0 ? ` (${hd}h)` : '');
+    })]);
+  });
+  const ws = XLSX.utils.aoa_to_sheet(aoa, {cellDates:true});
+  ws['!cols'] = [{wch:32},{wch:10},{wch:16},{wch:6},{wch:16},{wch:14},{wch:14},{wch:18}, ...DIAS.map(()=>({wch:14}))];
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "SOBREAVISO");
+  XLSX.writeFile(wb, `Escala_Sobreaviso_${periodoKeyAtual()}.xlsx`);
+}
+
+/* ================= INICIALIZAÇÃO ================= */
+function iniciar(){
+  const saved = lsLoad();
+  if(saved && Array.isArray(saved.funcionarios) && saved.funcionarios.length){
+    STORE = saved;
+    FUNCIONARIOS = saved.funcionarios.map(f=>({
+      nome:f.nome, tipo:f.tipo||'Tecnico', equipe:f.equipe||'', localidade:f.localidade||'', uf:f.uf||'', ga:f.ga||'', go:f.go||'',
+      ferias: Array.isArray(f.ferias) ? f.ferias : [],
+      tecnicoVinculado: f.tecnicoVinculado||'',
+      janelasCustom: f.janelasCustom?normalizarJanelas(f.janelasCustom):null,
+      dataInicialSobreaviso: f.dataInicialSobreaviso||'',
+      reserva: !!f.reserva,
+      ativo: f.ativo!==false
+    }));
+    if(saved.janelas) CFG_JANELAS = normalizarJanelas(saved.janelas);
+  } else {
+    STORE = {periodos:{}};
+    // Sem base salva: começa vazio — colaboradores só entram por cadastro manual (👥
+    // Gerenciar colaboradores → Incluir) ou por importação de planilha (Importar base XLSX),
+    // nunca com nomes de exemplo pré-cadastrados.
+    FUNCIONARIOS = [];
+  }
+  ordenarColaboradoresAZ();
+  if(!STORE.feriadosMunicipais) STORE.feriadosMunicipais = feriadosMunicipaisPadrao();
+  if(!STORE.feriadosEstaduais) STORE.feriadosEstaduais = feriadosEstaduaisPadrao();
+  popularSelectPeriodo();
+  aplicarCfgSalvo();
+  limparEstadoFiltros();
+  let ini = (saved && saved.periodoAtual) ? parsePeriodoKey(saved.periodoAtual) : periodoAtualPadrao();
+  if(!ini.ano || !ini.mes || periodoAntesDoMinimo(ini.ano, ini.mes)) ini = {ano:PERIODO_MIN_ANO, mes:PERIODO_MIN_MES};
+  carregarPeriodo(ini.ano, ini.mes);
+  agendarLimpezaFiltrosAposAtualizacao();
+  sincronizarReceberRemotoInicial();
+}
+window.addEventListener('pageshow', ()=>{ limparEstadoFiltros(); if(periodoAno!=null) renderAll(); });
+iniciar();
+</script>
+</body>
+</html>
